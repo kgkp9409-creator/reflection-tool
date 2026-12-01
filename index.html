@@ -418,15 +418,16 @@ function makeObstacle(center){
 function setObstacleLength(value){const n=clamp(Math.round(Number(value)||1),1,100);$('obstacleLength').value=n;$('obstacleLengthInput').value=n;$('obstacleLengthLabel').textContent=n+'%';draw()}
 function load(file){if(!file||!file.type.startsWith('image/')){status('画像ファイルを選択してください。');return}const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{img=im;URL.revokeObjectURL(url);updateSize();// 読み込み時は端末の表示幅に収まる倍率を自動選択する。
 // 前回の拡大倍率が保存されていても、画像読み込み時には過度に拡大しない。
-const activeKey=getSelectedDeviceKey()||(im.naturalWidth>im.naturalHeight?'ipad':null);
+// iPadの横長スクリーンショットは、過去に選択した端末設定に左右されず右側ゲームを優先表示する。
+const isIPadLandscape=im.naturalWidth>im.naturalHeight;
+const activeKey=isIPadLandscape?'ipad':getSelectedDeviceKey();
 const savedZoom=activeKey?getDeviceZoom(activeKey):null;
 centerSourceOnWall();
 if(!localStorage.getItem(SECOND_SOURCE_KEY)){source2={x:clamp(source.x+.10,0,1),y:source.y};}
 setMode('aim');
-if(activeKey==='ipad'||(!activeKey&&im.naturalWidth>im.naturalHeight)){
+if(isIPadLandscape||activeKey==='ipad'){
  // iPad用：保存した倍率、なければ右側ゲームの自動フィットを使う。
  focusRightGame(savedZoom);
- requestAnimationFrame(()=>centerView(source));
  status('右側ゲーム画面を表示し、発射地点を壁の中心に置きました。発射地点は緑の点をドラッグ、その他の場所は引っ張って角度を作れます。');
 }else{
  const availableWidth=Math.max(1,viewer.clientWidth-24);
