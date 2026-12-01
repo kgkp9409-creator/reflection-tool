@@ -172,6 +172,7 @@ button, input[type="button"], input[type="submit"], select {
   <button id="layoutPresetLoad" type="button">選択を読込</button>
   <button id="layoutPresetDelete" type="button">選択を削除</button>
   <button id="layoutPresetExport" type="button">JSON書き出し</button>
+  <button id="layoutShareUrl" type="button">共有URLをコピー</button>
  </div>
  <div class="layout-presets">
   <button id="layoutPresetImport" type="button">JSONを読み込む</button>
@@ -670,7 +671,7 @@ for(let i=0;i<=bounces;i++){
   if(remaining<=1e-6)break;
   // 衝突点に到達する前に距離上限が来たら、途中の点で軌道を終了する。
   if(!best||best.t>=remaining){
-   line(x,y,x+vx*remaining,y+vy*remaining,'#38bdf8',Math.max(2,w/250)*rayWidthPercent/100);
+   line(x,y,x+vx*remaining,y+vy*remaining,'#9142d6',Math.max(4,w/135)*rayWidthPercent/100);
    break;
   }
  }
@@ -692,9 +693,9 @@ for(let i=0;i<=bounces;i++){
   }
  }
  const nx=x+vx*best.t,ny=y+vy*best.t;
- const green=Math.round(255*(bounces===0?0:i/bounces));
+ const green=Math.round(176*(bounces===0?0:i/bounces));
  if($('showBallShape').checked&&!secondary)drawBallSweep(x,y,nx,ny,ballRadius);
- line(x,y,nx,ny,secondary?'#38bdf8':`rgb(255,${green},0)`,Math.max(2,w/250)*rayWidthPercent/100);
+ line(x,y,nx,ny,secondary?'#9142d6':`rgb(226,${green},5)`,(secondary?Math.max(4,w/135):Math.max(2,w/250))*rayWidthPercent/100);
  if($('showBallShape').checked&&!secondary)drawBallOutline(nx,ny,ballRadius);
  if(!secondary&&i===0&&best.j>=0&&best.j<4)drawFirstBounceExtension(nx,ny,vx,vy);
  if(secondary)travelled+=best.t;
@@ -734,7 +735,7 @@ if(extraShots&&extraShots.length){
  // 最初に触れた円の接触点と、他の円から発射されたビジョンを表示。
  ctx.save();dot(extraShots[0].hitX,extraShots[0].hitY,'#e9b9ff',Math.max(3,w/350));ctx.restore();
  for(const shot of extraShots){
-  ctx.save();dot(shot.x,shot.y,'#38bdf8',Math.max(8,w/140));ctx.restore();
+  ctx.save();dot(shot.x,shot.y,'#9142d6',Math.max(8,w/140));ctx.restore();
   traceRay(shot.x,shot.y,shot.vx,shot.vy,true);
  }
 }
@@ -1198,6 +1199,67 @@ $('layoutPresetImportFile').addEventListener('change',async e=>{
  finally{e.target.value=''}
 });
 refreshLayoutPresetList();
+
+// PC → iPhone / iPad: 配置をURLのハッシュに格納。サーバーへのデータ送信は不要。
+// 保存済みプリセットが選択されているときはそのプリセット、未選択なら現在の配置。
+function encodeLayoutUrlData(data){
+ const bytes=new TextEncoder().encode(JSON.stringify(data));
+ let binary='';
+ for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
+ return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function decodeLayoutUrlData(encoded){
+ if(!/^[A-Za-z0-9_-]+$/.test(encoded)||encoded.length>100000)
+  throw Error('共有URLのデータが不正か、長すぎます。');
+ const base64=encoded.replace(/-/g,'+').replace(/_/g,'/');
+ const binary=atob(base64+'='.repeat((4-base64.length%4)%4));
+ const bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));
+ return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+}
+$('layoutShareUrl').onclick=async()=>{
+ try{
+  if(!/^https?:$/.test(location.protocol)){
+   status('共有URLはGitHub PagesなどHTTPSで公開したページから作成してください。');
+   return;
+  }
+  const selected=$('layoutPresetList').value;
+  const name=$('layoutPresetName').value.trim()||'共有配置';
+  const data=(selected&&layoutPresets[selected])?layoutPresets[selected]:currentLayout(name);
+  validatedLayout(data);
+  const url=new URL(location.href);
+  url.hash='layout='+encodeLayoutUrlData(data);
+  if(url.href.length>10000){
+   status('配置数が多いためURLが長くなっています。JSONでの共有をおすすめします。');
+   return;
+  }
+  try{
+   await navigator.clipboard.writeText(url.href);
+   status('共有URLをコピーしました。スマホに送って開くと配置を読み込めます。');
+  }catch(e){
+   // iOS Safariなどでクリップボード書き込みが拒否された場合の代替。
+   window.prompt('共有URLをコピーしてください',url.href);
+   status('共有URLを表示しました。コピーしてスマホで開いてください。');
+  }
+ }catch(e){status('共有URL作成エラー：'+e.message)}
+};
+let lastHandledLayoutHash='';
+function importLayoutFromUrl(){
+ const hash=location.hash;
+ if(!hash.startsWith('#layout=')){lastHandledLayoutHash='';return}
+ if(hash===lastHandledLayoutHash)return;
+ lastHandledLayoutHash=hash;
+ try{
+  const data=decodeLayoutUrlData(hash.slice('#layout='.length));
+  const parsed=validatedLayout(data);
+  if(!confirm('共有URLの「'+parsed.name+'」を読み込みますか？\n現在の障害物・ビジョンベース配置は置き換わります。壁座標・倍率・発射地点は保持されます。'))return;
+  applyLayout(data);
+  $('layoutPresetName').value=parsed.name;
+  status('共有URLから「'+parsed.name+'」を読み込みました。壁座標はこの端末のままです。');
+ }catch(e){status('共有URLの読み込みに失敗しました：'+e.message)}
+}
+window.addEventListener('hashchange',importLayoutFromUrl);
+// スクリプト初期化が完了してから読み込み確認を出す。
+setTimeout(importLayoutFromUrl,0);
 
 // PC: 選択した障害物を Ctrl+C でコピー、Ctrl+X で切り取り、Ctrl+V で同寸法のまま貼り付け。
 // ブラウザのテキスト入力欄では本来のコピー/ペーストを優先する。
