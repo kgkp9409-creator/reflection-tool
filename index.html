@@ -500,7 +500,7 @@ function fitFieldOnPaste(){
  if(wallW<1||wallH<1){centerView(wallCenter());return;}
  const availableW=Math.max(1,viewer.clientWidth-36);
  const availableH=Math.max(1,viewer.clientHeight-36);
- const fitPercent=Math.min(200,100*availableW/wallW,100*availableH/wallH)*0.88; // 従来のフィット倍率より12%引き目に
+ const fitPercent=Math.min(200,100*availableW/wallW,100*availableH/wallH)*0.80; // フィールド全体が収まる倍率の80%まで引いて余白を増やす
  // 小数倍率にして切り上げによるフィールドのはみ出しを防ぐ。
  const fitted=Math.max(1,Math.floor(fitPercent*10)/10);
  setZoom(fitted);
