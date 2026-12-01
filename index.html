@@ -396,8 +396,8 @@ function focusRightGame(zoomPercent){
  const fit=Math.min(fitW,fitH);
  setZoom(zoomPercent??Math.round(clamp(fit*100,10,200)));
  viewer.scrollLeft=0;viewer.scrollTop=0;
- // CSSのレイアウト確定後にゲーム枠中心をビューア中央へ合わせる。
- requestAnimationFrame(()=>requestAnimationFrame(()=>centerView({x:(r.left+r.right)/2,y:(r.top+r.bottom)/2})));
+ // iPadでは右側ゲーム向け倍率を使用し、表示の中心は必ず設定済みフィールドの中心にする。
+ requestAnimationFrame(()=>requestAnimationFrame(()=>centerView(wallCenter())));
 }
 $('focusRightGame').onclick=focusRightGame;
 
@@ -418,23 +418,22 @@ function makeObstacle(center){
 function setObstacleLength(value){const n=clamp(Math.round(Number(value)||1),1,100);$('obstacleLength').value=n;$('obstacleLengthInput').value=n;$('obstacleLengthLabel').textContent=n+'%';draw()}
 function load(file){if(!file||!file.type.startsWith('image/')){status('画像ファイルを選択してください。');return}const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{img=im;URL.revokeObjectURL(url);updateSize();// 読み込み時は端末の表示幅に収まる倍率を自動選択する。
 // 前回の拡大倍率が保存されていても、画像読み込み時には過度に拡大しない。
-// iPadの横長スクリーンショットは、過去に選択した端末設定に左右されず右側ゲームを優先表示する。
-const isIPadLandscape=im.naturalWidth>im.naturalHeight;
-const activeKey=isIPadLandscape?'ipad':getSelectedDeviceKey();
+// 明示的に選んだ機種を最優先する。未選択の場合だけ横長画像をiPadと推定。
+const activeKey=getSelectedDeviceKey()||(im.naturalWidth>im.naturalHeight?'ipad':null);
 const savedZoom=activeKey?getDeviceZoom(activeKey):null;
 centerSourceOnWall();
 if(!localStorage.getItem(SECOND_SOURCE_KEY)){source2={x:clamp(source.x+.10,0,1),y:source.y};}
 setMode('aim');
-if(isIPadLandscape||activeKey==='ipad'){
+if(activeKey==='ipad'){
  // iPad用：保存した倍率、なければ右側ゲームの自動フィットを使う。
  focusRightGame(savedZoom);
- status('右側ゲーム画面を表示し、発射地点を壁の中心に置きました。発射地点は緑の点をドラッグ、その他の場所は引っ張って角度を作れます。');
+ status('フィールド中心を表示し、発射地点を壁の中心に置きました。発射地点は緑の点をドラッグ、その他の場所は引っ張って角度を作れます。');
 }else{
  const availableWidth=Math.max(1,viewer.clientWidth-24);
  const fitPercent=Math.floor(availableWidth/im.naturalWidth*100);
  setZoom(savedZoom??Math.max(10,Math.min(55,fitPercent)));
  viewer.scrollLeft=0;viewer.scrollTop=0;
- requestAnimationFrame(()=>centerView(source));
+ requestAnimationFrame(()=>requestAnimationFrame(()=>centerView(wallCenter())));
  status('読み込みました。発射地点を壁の中心に置きました。緑の点をドラッグで移動し、それ以外を引っ張ると角度を作れます。');
 }
 draw()};im.onerror=()=>{URL.revokeObjectURL(url);status('画像を読み込めませんでした。')};im.src=url}
@@ -781,8 +780,14 @@ function applyDevicePreset(key){
  else{$('wallLock').checked=false;applyWallLock()}
  centerSourceOnWall();
  if(img){
-  if(key==='ipad')focusRightGame(preset.zoom);
-  else if(preset.zoom!==null){setZoom(preset.zoom);requestAnimationFrame(()=>centerView(wallCenter()))}
+  if(key==='ipad'){
+   focusRightGame(preset.zoom);
+  }else{
+   // iPad向け右寄せ状態から切り替える際も、必ず選んだ機種の表示位置に戻す。
+   const fitPercent=Math.floor(Math.max(1,viewer.clientWidth-24)/img.naturalWidth*100);
+   setZoom(preset.zoom??Math.max(10,Math.min(55,fitPercent)));
+   requestAnimationFrame(()=>requestAnimationFrame(()=>centerView(wallCenter())));
+  }
  }
  refreshWallCoords();refreshDevicePresetButtons();draw();
  status(preset.bounds?DEVICE_WALL_PRESETS[key].label+' の壁座標を適用しました。'+(preset.zoom?'倍率 '+preset.zoom+'%。':''):'iPadは未登録です。壁座標と倍率を調整後、「選択中の機種に現在の座標・倍率を保存」を押してください。');
@@ -801,6 +806,7 @@ $('saveDeviceSettings').onclick=()=>{
  try{localStorage.setItem(DEVICE_SETTINGS_KEY,JSON.stringify(customDeviceSettings))}catch(e){status('端末設定の保存に失敗しました。');return}
  bounds={...proposed};saveBounds();$('wallLock').checked=true;applyWallLock();
  centerSourceOnWall();
+ if(img)requestAnimationFrame(()=>requestAnimationFrame(()=>centerView(wallCenter())));
  refreshWallCoords();refreshDevicePresetButtons();draw();
  status(DEVICE_WALL_PRESETS[selectedDevice].label+' の壁座標・倍率 '+z+'%・中心点 '+sourceSizePercent+'%・反射線 '+rayWidthPercent+'%を保存しました。');
 };
