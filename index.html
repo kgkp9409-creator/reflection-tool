@@ -595,7 +595,24 @@ for(const [x,y,dx,dy] of [[mx,a.y,0,mark],[mx,b.y,0,mark],[a.x,my,mark,0],[b.x,m
  line(x-dx,y-dy,x+dx,y+dy,'#162235',mw*2.5);
  line(x-dx,y-dy,x+dx,y+dy,'#ffffff',mw);
 }
-}dot(s.x,s.y,'#30d99a',Math.max(9,w/110)*sourceSizePercent/100);const ballRadius=Math.max(1,(b.x-a.x)*ballDiameterPercent/200);if($('showBallShape').checked)drawBallOutline(s.x,s.y,ballRadius,'rgba(255,80,80,.95)');if(b.x-a.x<2||b.y-a.y<2)return;// 光線と外周4辺・内部線分のうち、最初に衝突する線を選ぶ。
+}
+const sourceMarkerRadius=Math.max(9,w/110)*sourceSizePercent/100;
+dot(s.x,s.y,'#30d99a',sourceMarkerRadius);
+// 発射地点の目印を追加：点の少し上に長方形の枠を表示する。
+const sourceRectW=sourceMarkerRadius*9.5;
+const sourceRectH=sourceMarkerRadius*4.08;
+const sourceRectGap=sourceMarkerRadius*5.2;
+const sourceRectX=s.x-sourceRectW/2;
+const sourceRectY=s.y-sourceRectGap-sourceMarkerRadius*3.4;
+ctx.save();
+ctx.lineWidth=Math.max(2,w/420);
+ctx.strokeStyle='rgba(48,217,154,.98)';
+ctx.strokeRect(sourceRectX,sourceRectY,sourceRectW,sourceRectH);
+ctx.strokeStyle='rgba(10,16,28,.75)';
+ctx.lineWidth=Math.max(1,w/800);
+ctx.strokeRect(sourceRectX-1,sourceRectY-1,sourceRectW+2,sourceRectH+2);
+ctx.restore();
+const ballRadius=Math.max(1,(b.x-a.x)*ballDiameterPercent/200);if($('showBallShape').checked)drawBallOutline(s.x,s.y,ballRadius,'rgba(255,80,80,.95)');if(b.x-a.x<2||b.y-a.y<2)return;// 光線と外周4辺・内部線分のうち、最初に衝突する線を選ぶ。
 const walls=[[[a.x,a.y],[b.x,a.y]],[[b.x,a.y],[b.x,b.y]],[[b.x,b.y],[a.x,b.y]],[[a.x,b.y],[a.x,a.y]]];
 const segments=walls.concat(obstacles.map(seg=>seg.map(pos).map(q=>[q.x,q.y])));
 ctx.save();ctx.strokeStyle='#36f4ef';ctx.lineWidth=Math.max(3,w/180);for(const seg of obstacles){const p=pos(seg[0]),q=pos(seg[1]);line(p.x,p.y,q.x,q.y,'#36f4ef',Math.max(3,w/180))}if((mode==='obstacle-horizontal'||mode==='obstacle-vertical')&&obstacleHover){const [p0,p1]=makeObstacle(obstacleHover).map(pos);ctx.save();ctx.globalAlpha=.65;ctx.setLineDash([Math.max(6,w/120),Math.max(4,w/180)]);line(p0.x,p0.y,p1.x,p1.y,'#ffffff',Math.max(3,w/180));ctx.restore()}ctx.restore();
