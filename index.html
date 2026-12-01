@@ -442,7 +442,7 @@ const INITIAL_CENTER_KEY='reflection-initial-view-center-v1';
 function wallCenter(){return {x:(bounds.x1+bounds.x2)/2,y:(bounds.y1+bounds.y2)/2}}
 function getInitialCenter(){try{const p=JSON.parse(localStorage.getItem(INITIAL_CENTER_KEY));if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)return p}catch(e){}return wallCenter()}
 function centerView(p){if(!img)return;const r=c.getBoundingClientRect(),v=viewer.getBoundingClientRect();viewer.scrollLeft+=r.left-v.left+p.x*r.width-viewer.clientWidth/2;viewer.scrollTop+=r.top-v.top+p.y*r.height-viewer.clientHeight/2}
-// 貼り付け・画像読み込み直後：フィールド四辺がビューア内に収まる最大倍率にする。
+// 貼り付け・画像読み込み直後：フィールドを画面中央に置き、周囲に少し余白を残す。
 // 画像全体ではなく、機種別に保存された壁の矩形をフィット対象にする。
 function fitFieldOnPaste(){
  if(!img)return;
@@ -451,7 +451,7 @@ function fitFieldOnPaste(){
  if(wallW<1||wallH<1){centerView(wallCenter());return;}
  const availableW=Math.max(1,viewer.clientWidth-36);
  const availableH=Math.max(1,viewer.clientHeight-36);
- const fitPercent=Math.min(200,100*availableW/wallW,100*availableH/wallH);
+ const fitPercent=Math.min(200,100*availableW/wallW,100*availableH/wallH)*0.88; // 従来のフィット倍率より12%引き目に
  // 小数倍率にして切り上げによるフィールドのはみ出しを防ぐ。
  const fitted=Math.max(1,Math.floor(fitPercent*10)/10);
  setZoom(fitted);
@@ -504,7 +504,7 @@ function load(file){
   setMode('aim');
   // ペースト・ファイル選択ともに同じ動作。壁基準で拡大率と表示位置を決定する。
   fitFieldOnPaste();
-  status('読み込みました。フィールド全体が画面に収まる倍率に調整しました。拡大・縮小と2本指移動は引き続き利用できます。');
+  status('読み込みました。壁を基準にフィールド中心へ合わせ、周囲に余白を取って表示しました。拡大・縮小と2本指移動も利用できます。');
   draw();
  };
  im.onerror=()=>{URL.revokeObjectURL(url);status('画像を読み込めませんでした。')};
