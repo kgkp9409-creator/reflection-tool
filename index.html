@@ -27,11 +27,14 @@
 .angle-buttons button{flex:0 1 auto;min-height:36px;padding:7px 13px;font-size:13px;font-weight:600}
 
 /* 発射角度と反射回数を同じ行に集約 */
-.compact-control-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:12px;align-items:end;padding-bottom:10px;margin-bottom:10px}
-.angle-compact,.bounce-compact{min-width:0;display:flex;flex-direction:column;gap:6px}
+.compact-control-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.75fr) minmax(0,.85fr);gap:7px;align-items:end;padding-bottom:10px;margin-bottom:10px}
+.angle-compact,.bounce-compact,.distance-compact{min-width:0;display:flex;flex-direction:column;gap:6px}
 .angle-compact .value{font-size:23px;line-height:28px}
 .compact-bounce-label{display:flex;align-items:center;gap:6px;font-size:12px;color:#cad6e8;min-height:28px;white-space:nowrap}
 .compact-bounce-label input[type=number]{width:48px;min-width:0;height:28px;padding:3px 4px;font-size:15px;text-align:center}
+.distance-compact .compact-bounce-label{gap:3px}
+.distance-compact input[type=number]{width:52px;min-width:0;height:28px;padding:3px 2px;font-size:14px;text-align:center}
+.distance-compact .unit{font-size:11px;color:#cad6e8}
 .compact-buttons{display:flex;gap:5px;min-width:0}
 .compact-buttons button{flex:1;min-width:0;padding:7px 2px;font-size:12px;white-space:nowrap;min-height:34px}
 .device-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.device-presets button{padding:9px 6px;font-weight:700;min-width:0}.device-presets button.active{background:#176e50;border-color:#45d59a}.obstacle-mode-row{display:flex;flex-wrap:nowrap;gap:7px}.obstacle-mode-row button{flex:1;min-width:0;padding:9px 5px;white-space:nowrap;font-size:13px}.obstacle-delete-row{display:flex;flex-wrap:nowrap;gap:7px}.obstacle-delete-row button{flex:1 1 0;min-width:0;white-space:nowrap;font-size:12px;padding:9px 3px}
@@ -94,7 +97,7 @@ button, input[type="button"], input[type="submit"], select {
  .sidebar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-content:start;padding:12px;}
  .sidebar > .group {margin:0;padding:8px 8px 12px;border:1px solid #3b4b62;border-radius:8px;min-width:0;}
  .sidebar > .quick-actions,.sidebar > .compact-control-row,.sidebar > .angle-presets {grid-column:1/-1;margin-bottom:0;}
- .sidebar > .compact-control-row {grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);}
+ .sidebar > .compact-control-row {grid-template-columns:minmax(0,1.2fr) minmax(0,.75fr) minmax(0,.85fr);}
  .sidebar > .status {grid-column:1/-1;}
  .sidebar > .group:last-of-type {border:1px solid #3b4b62;}
  .sidebar .coord-grid {gap:5px;}
@@ -143,7 +146,79 @@ button, input[type="button"], input[type="submit"], select {
 #addVisionBase{width:100%;text-align:left;margin:6px 0 2px}
 #visionBaseSettings{margin-top:8px;padding:10px;border:1px solid #45617a;border-radius:8px;background:rgba(48,70,96,.22)}
 #visionBaseSettings[hidden]{display:none}
-</style></head><body><main class="layout"><section class="viewer" id="viewer"><canvas height="700" id="canvas" width="500"></canvas></section><div id="panelDivider" class="panel-divider" role="separator" aria-label="画像表示と操作パネルの幅を変更" aria-orientation="vertical" tabindex="0" title="左右にドラッグして幅を変更（ダブルクリックで初期値に戻す）"></div><aside class="sidebar"><div class="quick-actions"><button class="aim-top-button" data-mode="aim" id="aim">角度をドラッグ</button><button id="paste">クリップボード</button></div><div class="group compact-control-row"><div class="angle-compact"><div class="angle-readouts" aria-label="現在の角度とX軸・Y軸反転した角度"><span class="value" id="angleLabel">45.00°</span><span class="axis-angle">X軸 <b id="angleMirrorX">315.00°</b></span><span class="axis-angle">Y軸 <b id="angleMirrorY">135.00°</b></span></div><div class="compact-buttons"><button data-step="-0.05">−0.05°</button><button data-step="0.05">＋0.05°</button></div></div><div class="bounce-compact"><div class="compact-bounce-label">反射 <input aria-label="反射回数" id="bounces" max="200" min="0" step="1" type="number" value="8"/></div><div class="compact-buttons"><button aria-label="反射回数を1減らす" id="bounceMinus">−1</button><button aria-label="反射回数を1増やす" id="bouncePlus">＋1</button></div></div></div><div class="angle-presets" aria-label="保存角度"><button type="button" data-angle-preset="150.30" title="150.30°に設定">V <span>150.30°</span></button><button type="button" data-angle-preset="159.20" title="159.20°に設定">N <span>159.20°</span></button></div><div class="group"><label>スクリーンショット</label><input accept="image/*" id="file" type="file"/></div><div class="group"><div class="row obstacle-mode-row"><button data-mode="obstacle-horizontal" id="obstacleHorizontal">水平線を追加</button><button data-mode="obstacle-vertical" id="obstacleVertical">垂直線を追加</button></div><div class="inline-label"><label for="obstacleLength">線の長さ（壁の幅・高さに対する割合）</label><strong id="obstacleLengthLabel">20%</strong></div><input id="obstacleLength" max="100" min="1" step="1" type="range" value="20"/><div class="row"><button id="obstacleLengthMinus">−1%</button><input id="obstacleLengthInput" max="100" min="1" step="1" type="number" value="20"/><span>%</span><button id="obstacleLengthPlus">+1%</button></div><div class="row obstacle-delete-row"><button id="undoObstacle">最後の線を削除</button><button id="clearObstacles">内部反射線を全削除</button></div><div class="hint" id="obstacleCount">内部反射線：0本</div></div><div class="group" id="shapeGroup">
+
+/* 反射・移動距離の省スペース化：表示領域に合わせて自動折り返し */
+.sidebar{container-type:inline-size;container-name:reflection-controls}
+.compact-control-row,
+.sidebar > .compact-control-row{
+ display:grid;
+ grid-template-columns:minmax(0,1.7fr) minmax(0,.83fr) minmax(0,1.05fr);
+ align-items:end;
+ gap:8px;
+}
+.compact-control-row > *{min-width:0;max-width:100%}
+.compact-control-row .compact-bounce-label{
+ display:flex;
+ flex-wrap:nowrap;
+ align-items:center;
+ gap:4px;
+ font-size:11px;
+ min-width:0;
+}
+.compact-control-row .compact-bounce-label input[type=number]{
+ width:46px;
+ min-width:0;
+ max-width:100%;
+ height:29px;
+ padding:2px 3px;
+ text-align:center;
+ font-size:13px;
+ flex:0 1 46px;
+ appearance:textfield;
+ -moz-appearance:textfield;
+}
+.compact-control-row .compact-bounce-label input::-webkit-inner-spin-button,
+.compact-control-row .compact-bounce-label input::-webkit-outer-spin-button{
+ -webkit-appearance:none;margin:0;
+}
+.compact-control-row .distance-compact .compact-bounce-label input[type=number]{
+ flex-basis:49px;width:49px;
+}
+.compact-control-row .compact-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.compact-control-row .compact-buttons button{
+ width:100%;min-width:0;
+ font-size:11px;
+ padding:6px 2px;
+ min-height:33px;
+ line-height:1.2;
+}
+.compact-control-row .angle-compact .compact-buttons button{font-size:11px}
+.compact-control-row .axis-angle{font-size:10px}
+/* PCの仕切り縮小時、およびスマホでは角度を上段に、反射と距離を下段に表示 */
+@container reflection-controls (max-width: 470px){
+ .compact-control-row,
+ .sidebar > .compact-control-row{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px 10px;
+ }
+ .compact-control-row .angle-compact{grid-column:1/-1}
+ .compact-control-row .angle-compact .compact-buttons{max-width:290px}
+ .compact-control-row .bounce-compact,.compact-control-row .distance-compact{grid-column:auto}
+ .compact-control-row .compact-bounce-label{font-size:12px}
+ .compact-control-row .compact-buttons button{font-size:12px}
+}
+
+/* 角度と移動距離だけを表示する2カラムのレイアウト */
+.compact-control-row,.sidebar > .compact-control-row{
+ display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);
+ gap:8px;align-items:end;
+}
+.compact-control-row .angle-compact,.compact-control-row .distance-compact{min-width:0;grid-column:auto}
+@container reflection-controls (max-width: 340px){
+ .compact-control-row,.sidebar > .compact-control-row{grid-template-columns:1fr}
+ .compact-control-row .angle-compact,.compact-control-row .distance-compact{grid-column:1}
+}
+</style></head><body><main class="layout"><section class="viewer" id="viewer"><canvas height="700" id="canvas" width="500"></canvas></section><div id="panelDivider" class="panel-divider" role="separator" aria-label="画像表示と操作パネルの幅を変更" aria-orientation="vertical" tabindex="0" title="左右にドラッグして幅を変更（ダブルクリックで初期値に戻す）"></div><aside class="sidebar"><div class="quick-actions"><button class="aim-top-button" data-mode="aim" id="aim">角度をドラッグ</button><button id="paste">クリップボード</button></div><div class="group compact-control-row"><div class="angle-compact"><div class="angle-readouts" aria-label="現在の角度とX軸・Y軸反転した角度"><span class="value" id="angleLabel">45.00°</span><span class="axis-angle">X軸 <b id="angleMirrorX">315.00°</b></span><span class="axis-angle">Y軸 <b id="angleMirrorY">135.00°</b></span></div><div class="compact-buttons"><button data-step="-0.05">−0.05°</button><button data-step="0.05">＋0.05°</button></div></div><div class="distance-compact"><div class="compact-bounce-label">移動距離 <input aria-label="本体の移動距離（縦壁何本分）" id="mainDistance" min="0.1" max="100" step="0.1" type="number" value="5.0"><span class="unit">本</span></div><div class="compact-buttons"><button id="mainDistanceMinus" aria-label="移動距離を0.1減らす">−0.1</button><button id="mainDistancePlus" aria-label="移動距離を0.1増やす">＋0.1</button></div></div></div><div class="angle-presets" aria-label="保存角度"><button type="button" data-angle-preset="150.30" title="150.30°に設定">V <span>150.30°</span></button><button type="button" data-angle-preset="159.20" title="159.20°に設定">N <span>159.20°</span></button></div><div class="group"><label>スクリーンショット</label><input accept="image/*" id="file" type="file"/></div><div class="group"><div class="row obstacle-mode-row"><button data-mode="obstacle-horizontal" id="obstacleHorizontal">水平線を追加</button><button data-mode="obstacle-vertical" id="obstacleVertical">垂直線を追加</button></div><div class="inline-label"><label for="obstacleLength">線の長さ（壁の幅・高さに対する割合）</label><strong id="obstacleLengthLabel">20%</strong></div><input id="obstacleLength" max="100" min="1" step="1" type="range" value="20"/><div class="row"><button id="obstacleLengthMinus">−1%</button><input id="obstacleLengthInput" max="100" min="1" step="1" type="number" value="20"/><span>%</span><button id="obstacleLengthPlus">+1%</button></div><div class="row obstacle-delete-row"><button id="undoObstacle">最後の線を削除</button><button id="clearObstacles">内部反射線を全削除</button></div><div class="hint" id="obstacleCount">内部反射線：0本</div></div><div class="group" id="shapeGroup">
 <label>障害物（円・長方形）</label>
 <div class="shape-controls">
 <button type="button" data-mode="shape-select" id="shapeSelect">選択・移動</button>
@@ -379,7 +454,7 @@ function solidCollision(x,y,vx,vy){
  }
  return best;
 }
-const STORAGE_KEY='reflection-wall-bounds-v1',OBSTACLE_KEY='reflection-obstacles-v1',LOCK_KEY='reflection-zoom-lock-v1',WALL_LOCK_KEY='reflection-wall-lock-v1';function saveObstacles(){try{localStorage.setItem(OBSTACLE_KEY,JSON.stringify(obstacles))}catch(e){}}function refreshObstacleCount(){$('obstacleCount').textContent='内部反射線：'+obstacles.length+'本'+(obstacleStart?'（終点を選択中）':'')}function restoreObstacles(){try{const v=JSON.parse(localStorage.getItem(OBSTACLE_KEY));if(Array.isArray(v))obstacles=v.filter(seg=>Array.isArray(seg)&&seg.length===2&&seg.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)).slice(0,100)}catch(e){}}restoreObstacles();function saveBounds(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(bounds))}catch(e){status('壁の保存ができません。ブラウザの保存設定を確認してください。')}}function restoreBounds(){try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));if(saved&&['x1','y1','x2','y2'].every(k=>typeof saved[k]==='number'&&Number.isFinite(saved[k])&&saved[k]>=0&&saved[k]<=1))bounds=saved}catch(e){}}restoreBounds();let angle=45,bounces=8;
+const STORAGE_KEY='reflection-wall-bounds-v1',OBSTACLE_KEY='reflection-obstacles-v1',LOCK_KEY='reflection-zoom-lock-v1',WALL_LOCK_KEY='reflection-wall-lock-v1';function saveObstacles(){try{localStorage.setItem(OBSTACLE_KEY,JSON.stringify(obstacles))}catch(e){}}function refreshObstacleCount(){$('obstacleCount').textContent='内部反射線：'+obstacles.length+'本'+(obstacleStart?'（終点を選択中）':'')}function restoreObstacles(){try{const v=JSON.parse(localStorage.getItem(OBSTACLE_KEY));if(Array.isArray(v))obstacles=v.filter(seg=>Array.isArray(seg)&&seg.length===2&&seg.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)).slice(0,100)}catch(e){}}restoreObstacles();function saveBounds(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(bounds))}catch(e){status('壁の保存ができません。ブラウザの保存設定を確認してください。')}}function restoreBounds(){try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));if(saved&&['x1','y1','x2','y2'].every(k=>typeof saved[k]==='number'&&Number.isFinite(saved[k])&&saved[k]>=0&&saved[k]<=1))bounds=saved}catch(e){}}restoreBounds();let angle=45;
 function clamp(x,a,b){return Math.max(a,Math.min(b,x))}function pos(p){return{x:p.x*c.width,y:p.y*c.height}}function point(e){const r=c.getBoundingClientRect();return{x:clamp((e.clientX-r.left)/r.width,0,1),y:clamp((e.clientY-r.top)/r.height,0,1)}}const TRIGGER_KEY='reflection-launch-trigger-v2';
 const TRIGGER_OLD_KEY='reflection-launch-trigger-v1';
 const MAX_VISION_BASES=40;
@@ -649,12 +724,27 @@ function drawFirstBounceExtension(hitX,hitY,dirX,dirY){
   ctx.restore();
  }
 }
+const MAIN_DISTANCE_KEY='reflection-main-distance-v1';
+let mainDistance=5.0;
+try{const stored=localStorage.getItem(MAIN_DISTANCE_KEY);if(stored!==null){const n=Number(stored);if(Number.isFinite(n)&&n>=.1&&n<=100)mainDistance=Math.round(n*10)/10;}}catch(e){}
+$('mainDistance').value=mainDistance.toFixed(1);
+function setMainDistance(value){
+ const n=Number(value);
+ if(!Number.isFinite(n)){$('mainDistance').value=mainDistance.toFixed(1);return;}
+ mainDistance=Math.round(clamp(n,.1,100)*10)/10;
+ $('mainDistance').value=mainDistance.toFixed(1);
+ try{localStorage.setItem(MAIN_DISTANCE_KEY,String(mainDistance))}catch(e){}
+ draw();
+}
+$('mainDistance').addEventListener('change',e=>setMainDistance(e.target.value));
+$('mainDistanceMinus').onclick=()=>setMainDistance(mainDistance-.1);
+$('mainDistancePlus').onclick=()=>setMainDistance(mainDistance+.1);
 function traceRay(startX,startY,startVx,startVy,secondary=false){
 let x=clamp(startX,a.x,b.x),y=clamp(startY,a.y,b.y),vx=startVx,vy=startVy;
 // ビジョンの移動距離は、縦の壁の長さを1.0とする反射区間の経路長合計。
-const maxDistance=secondary?trigger.visionDistance*(b.y-a.y):Infinity;
+const maxDistance=(secondary?trigger.visionDistance:mainDistance)*(b.y-a.y);
 let travelled=0;
-for(let i=0;i<=bounces;i++){
+for(let i=0;i<1000;i++){
  let best=null;
  for(let j=0;j<segments.length;j++){
   const [[px,py],[qx,qy]]=segments[j],sx=qx-px,sy=qy-py;
@@ -666,14 +756,26 @@ for(let i=0;i<=bounces;i++){
  const solid=solidCollision(x,y,vx,vy);
  const blocked=solid&&(!best||solid.t<best.t);
  if(blocked)best={t:solid.t,j:-1,nx:solid.nx,ny:solid.ny,reverseOnShallow:solid.reverseOnShallow,contactX:solid.contactX,contactY:solid.contactY,isCircle:solid.isCircle,sideSector:solid.sideSector};
- if(secondary){
-  const remaining=maxDistance-travelled;
-  if(remaining<=1e-6)break;
-  // 衝突点に到達する前に距離上限が来たら、途中の点で軌道を終了する。
-  if(!best||best.t>=remaining){
-   line(x,y,x+vx*remaining,y+vy*remaining,'#9142d6',Math.max(4,w/135)*rayWidthPercent/100);
-   break;
+ const remaining=maxDistance-travelled;
+ if(remaining<=1e-6)break;
+ // 本体・ビジョンともに移動距離が最優先。途中で距離が尽きる場合はその位置で終了。
+ if(!best||best.t>=remaining){
+  const color=secondary?'#9142d6':`rgb(226,${Math.round(176*Math.min(1,travelled/maxDistance))},5)`;
+  const endX=x+vx*remaining,endY=y+vy*remaining;
+  if(!secondary&&trigger.enabled&&extraShots===null&&trigger.bases.length>=2){
+   const bases=visionPixelBases();let firstHit=null;
+   for(const base of bases){
+    const t=firstCircleContact(x,y,vx,vy,remaining,base.p.x,base.p.y,base.r);
+    if(t!==null&&(!firstHit||t<firstHit.t))firstHit={t,index:base.index};
+   }
+   if(firstHit)extraShots=bases.filter(base=>base.index!==firstHit.index).map(base=>({
+    x:base.p.x,y:base.p.y,vx,vy,hitX:x+vx*firstHit.t,hitY:y+vy*firstHit.t
+   }));
   }
+  if($('showBallShape').checked&&!secondary)drawBallSweep(x,y,endX,endY,ballRadius);
+  line(x,y,endX,endY,color,(secondary?Math.max(4,w/135):Math.max(2,w/250))*rayWidthPercent/100);
+  if($('showBallShape').checked&&!secondary)drawBallOutline(endX,endY,ballRadius);
+  break;
  }
  if(!best)break;
  // 本体が最初に触れたビジョンベースを起点として、その他すべてから1回だけ発射。
@@ -693,12 +795,12 @@ for(let i=0;i<=bounces;i++){
   }
  }
  const nx=x+vx*best.t,ny=y+vy*best.t;
- const green=Math.round(176*(bounces===0?0:i/bounces));
+ const green=Math.round(176*Math.min(1,travelled/maxDistance));
  if($('showBallShape').checked&&!secondary)drawBallSweep(x,y,nx,ny,ballRadius);
  line(x,y,nx,ny,secondary?'#9142d6':`rgb(226,${green},5)`,(secondary?Math.max(4,w/135):Math.max(2,w/250))*rayWidthPercent/100);
  if($('showBallShape').checked&&!secondary)drawBallOutline(nx,ny,ballRadius);
  if(!secondary&&i===0&&best.j>=0&&best.j<4)drawFirstBounceExtension(nx,ny,vx,vy);
- if(secondary)travelled+=best.t;
+ travelled+=best.t;
  x=nx;y=ny;
  const incomingVx=vx,incomingVy=vy;
  // For solid obstacles use their contact normal; for lines use their tangent.
@@ -1302,5 +1404,5 @@ $('shapeWidth').oninput=()=>{const sh=shapes[selectedShape]||shapeDraft;if(sh){s
 $('shapeHeight').oninput=()=>{const sh=shapes[selectedShape]||shapeDraft;if(sh&&sh.type==='rect'){sh.h=Number($('shapeHeight').value)/100;constrainShape(sh);if(selectedShape>=0)saveShapes();}updateShapeControls();draw()};
 $('shapeDelete').onclick=()=>{if(selectedShape>=0){shapes.splice(selectedShape,1);selectedShape=-1;saveShapes();updateShapeControls();draw()}};
 $('shapeClear').onclick=()=>{shapes=[];selectedShape=-1;shapeDraft=null;saveShapes();updateShapeControls();draw()};
-$('obstacleLength').oninput=e=>setObstacleLength(e.target.value);$('obstacleLengthInput').onchange=e=>setObstacleLength(e.target.value);$('obstacleLengthMinus').onclick=()=>setObstacleLength(Number($('obstacleLengthInput').value)-1);$('obstacleLengthPlus').onclick=()=>setObstacleLength(Number($('obstacleLengthInput').value)+1);function applyZoomLock(){const locked=$('zoomLock').checked;['zoomRange','zoomInput','zoomMinus','zoomPlus','zoomFit','zoomReset'].forEach(id=>$(id).disabled=locked);try{localStorage.setItem(LOCK_KEY,locked?'1':'0')}catch(e){}}$('zoomLock').onchange=applyZoomLock;try{$('zoomLock').checked=localStorage.getItem(LOCK_KEY)==='1'}catch(e){}applyZoomLock();$('zoomMinus').onclick=()=>setZoom(Math.round(zoom*100)-1);$('zoomPlus').onclick=()=>setZoom(Math.round(zoom*100)+1);$('zoomRange').oninput=e=>setZoom(e.target.value);$('zoomInput').onchange=e=>setZoom(e.target.value);$('zoomReset').onclick=()=>setZoom(55);$('zoomFit').onclick=()=>{if(!img)return;const r=viewer.getBoundingClientRect();setZoom(Math.floor(Math.min((r.width-24)/img.naturalWidth,(r.height-24)/img.naturalHeight)*100))};try{const z=Number(localStorage.getItem('reflection-zoom-v1'));if(z>=10&&z<=200)setZoom(z)}catch(e){}document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setAngle(angle+Number(b.dataset.step)));document.querySelectorAll('[data-angle-preset]').forEach(b=>b.onclick=()=>{setAngle(Number(b.dataset.anglePreset));setMode('aim')});function setBounces(v){bounces=clamp(Math.floor(Number(v)||0),0,200);$('bounces').value=bounces;draw()}$('bounces').oninput=e=>setBounces(e.target.value);$('bounceMinus').onclick=()=>setBounces(bounces-1);$('bouncePlus').onclick=()=>setBounces(bounces+1);$('undoObstacle').onclick=()=>{obstacles.pop();saveObstacles();refreshObstacleCount();draw()};$('clearObstacles').onclick=()=>{obstacles=[];obstacleStart=null;saveObstacles();refreshObstacleCount();draw()};$('showBounds').onchange=draw;$('showReverse').onchange=draw;$('reset').onclick=()=>{bounds={x1:.05,y1:.12,x2:.95,y2:.88};centerSourceOnWall();saveBounds();refreshWallCoords();draw();status('壁を初期化し、発射地点を壁の中心に戻しました。')};refreshObstacleCount();$('save').onclick=()=>{if(!img){status('先に画像を読み込んでください。');return}const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='reflection_result.png';a.click()};refreshAngleLabels();setMode('aim');draw();})();
+$('obstacleLength').oninput=e=>setObstacleLength(e.target.value);$('obstacleLengthInput').onchange=e=>setObstacleLength(e.target.value);$('obstacleLengthMinus').onclick=()=>setObstacleLength(Number($('obstacleLengthInput').value)-1);$('obstacleLengthPlus').onclick=()=>setObstacleLength(Number($('obstacleLengthInput').value)+1);function applyZoomLock(){const locked=$('zoomLock').checked;['zoomRange','zoomInput','zoomMinus','zoomPlus','zoomFit','zoomReset'].forEach(id=>$(id).disabled=locked);try{localStorage.setItem(LOCK_KEY,locked?'1':'0')}catch(e){}}$('zoomLock').onchange=applyZoomLock;try{$('zoomLock').checked=localStorage.getItem(LOCK_KEY)==='1'}catch(e){}applyZoomLock();$('zoomMinus').onclick=()=>setZoom(Math.round(zoom*100)-1);$('zoomPlus').onclick=()=>setZoom(Math.round(zoom*100)+1);$('zoomRange').oninput=e=>setZoom(e.target.value);$('zoomInput').onchange=e=>setZoom(e.target.value);$('zoomReset').onclick=()=>setZoom(55);$('zoomFit').onclick=()=>{if(!img)return;const r=viewer.getBoundingClientRect();setZoom(Math.floor(Math.min((r.width-24)/img.naturalWidth,(r.height-24)/img.naturalHeight)*100))};try{const z=Number(localStorage.getItem('reflection-zoom-v1'));if(z>=10&&z<=200)setZoom(z)}catch(e){}document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setAngle(angle+Number(b.dataset.step)));document.querySelectorAll('[data-angle-preset]').forEach(b=>b.onclick=()=>{setAngle(Number(b.dataset.anglePreset));setMode('aim')});$('undoObstacle').onclick=()=>{obstacles.pop();saveObstacles();refreshObstacleCount();draw()};$('clearObstacles').onclick=()=>{obstacles=[];obstacleStart=null;saveObstacles();refreshObstacleCount();draw()};$('showBounds').onchange=draw;$('showReverse').onchange=draw;$('reset').onclick=()=>{bounds={x1:.05,y1:.12,x2:.95,y2:.88};centerSourceOnWall();saveBounds();refreshWallCoords();draw();status('壁を初期化し、発射地点を壁の中心に戻しました。')};refreshObstacleCount();$('save').onclick=()=>{if(!img){status('先に画像を読み込んでください。');return}const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='reflection_result.png';a.click()};refreshAngleLabels();setMode('aim');draw();})();
 </script></body></html>
