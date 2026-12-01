@@ -125,7 +125,25 @@ button, input[type="button"], input[type="submit"], select {
 .layout-preset-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:7px 0}
 .layout-preset-actions button{min-width:0;font-size:12px;padding:8px 3px}
 @media(max-width:450px){.layout-preset-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style></head><body><main class="layout"><section class="viewer" id="viewer"><canvas height="700" id="canvas" width="500"></canvas></section><div id="panelDivider" class="panel-divider" role="separator" aria-label="画像表示と操作パネルの幅を変更" aria-orientation="vertical" tabindex="0" title="左右にドラッグして幅を変更（ダブルクリックで初期値に戻す）"></div><aside class="sidebar"><div class="quick-actions"><button class="aim-top-button" data-mode="aim" id="aim">角度をドラッグ</button><button id="paste">クリップボード</button></div><div class="group compact-control-row"><div class="angle-compact"><span class="value" id="angleLabel">45.00°</span><div class="compact-buttons"><button data-step="-0.05">−0.05°</button><button data-step="0.05">＋0.05°</button></div></div><div class="bounce-compact"><div class="compact-bounce-label">反射 <input aria-label="反射回数" id="bounces" max="200" min="0" step="1" type="number" value="8"/></div><div class="compact-buttons"><button aria-label="反射回数を1減らす" id="bounceMinus">−1</button><button aria-label="反射回数を1増やす" id="bouncePlus">＋1</button></div></div></div><div class="angle-presets" aria-label="保存角度"><button type="button" data-angle-preset="150.30" title="150.30°に設定">V <span>150.30°</span></button><button type="button" data-angle-preset="159.20" title="159.20°に設定">N <span>159.20°</span></button></div><div class="group"><label>スクリーンショット</label><input accept="image/*" id="file" type="file"/></div><div class="group"><div class="row obstacle-mode-row"><button data-mode="obstacle-horizontal" id="obstacleHorizontal">水平線を追加</button><button data-mode="obstacle-vertical" id="obstacleVertical">垂直線を追加</button></div><div class="inline-label"><label for="obstacleLength">線の長さ（壁の幅・高さに対する割合）</label><strong id="obstacleLengthLabel">20%</strong></div><input id="obstacleLength" max="100" min="1" step="1" type="range" value="20"/><div class="row"><button id="obstacleLengthMinus">−1%</button><input id="obstacleLengthInput" max="100" min="1" step="1" type="number" value="20"/><span>%</span><button id="obstacleLengthPlus">+1%</button></div><div class="row obstacle-delete-row"><button id="undoObstacle">最後の線を削除</button><button id="clearObstacles">内部反射線を全削除</button></div><div class="hint" id="obstacleCount">内部反射線：0本</div></div><div class="group" id="shapeGroup">
+
+/* 角度の右側に X・Y 軸の鏡映角を表示 */
+.angle-readouts{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;min-width:0}
+.angle-readouts .value{white-space:nowrap;font-variant-numeric:tabular-nums}
+.axis-angle{font-size:11px;white-space:nowrap;color:#a8d7ed;font-variant-numeric:tabular-nums}
+.axis-angle b{font-weight:650;color:#d6f4ff}
+
+/* 1回発動のワープ発射ギミック */
+.trigger-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.trigger-actions button{min-width:0;font-size:12px;padding:9px 4px}
+.trigger-size{display:flex;gap:8px;align-items:center;margin:8px 0}
+.trigger-size input{flex:1;min-width:40px}
+.trigger-size strong{font-size:12px;min-width:44px;text-align:right}
+.trigger-info{font-size:12px;color:#bcd5ea}
+
+#addVisionBase{width:100%;text-align:left;margin:6px 0 2px}
+#visionBaseSettings{margin-top:8px;padding:10px;border:1px solid #45617a;border-radius:8px;background:rgba(48,70,96,.22)}
+#visionBaseSettings[hidden]{display:none}
+</style></head><body><main class="layout"><section class="viewer" id="viewer"><canvas height="700" id="canvas" width="500"></canvas></section><div id="panelDivider" class="panel-divider" role="separator" aria-label="画像表示と操作パネルの幅を変更" aria-orientation="vertical" tabindex="0" title="左右にドラッグして幅を変更（ダブルクリックで初期値に戻す）"></div><aside class="sidebar"><div class="quick-actions"><button class="aim-top-button" data-mode="aim" id="aim">角度をドラッグ</button><button id="paste">クリップボード</button></div><div class="group compact-control-row"><div class="angle-compact"><div class="angle-readouts" aria-label="現在の角度とX軸・Y軸反転した角度"><span class="value" id="angleLabel">45.00°</span><span class="axis-angle">X軸 <b id="angleMirrorX">315.00°</b></span><span class="axis-angle">Y軸 <b id="angleMirrorY">135.00°</b></span></div><div class="compact-buttons"><button data-step="-0.05">−0.05°</button><button data-step="0.05">＋0.05°</button></div></div><div class="bounce-compact"><div class="compact-bounce-label">反射 <input aria-label="反射回数" id="bounces" max="200" min="0" step="1" type="number" value="8"/></div><div class="compact-buttons"><button aria-label="反射回数を1減らす" id="bounceMinus">−1</button><button aria-label="反射回数を1増やす" id="bouncePlus">＋1</button></div></div></div><div class="angle-presets" aria-label="保存角度"><button type="button" data-angle-preset="150.30" title="150.30°に設定">V <span>150.30°</span></button><button type="button" data-angle-preset="159.20" title="159.20°に設定">N <span>159.20°</span></button></div><div class="group"><label>スクリーンショット</label><input accept="image/*" id="file" type="file"/></div><div class="group"><div class="row obstacle-mode-row"><button data-mode="obstacle-horizontal" id="obstacleHorizontal">水平線を追加</button><button data-mode="obstacle-vertical" id="obstacleVertical">垂直線を追加</button></div><div class="inline-label"><label for="obstacleLength">線の長さ（壁の幅・高さに対する割合）</label><strong id="obstacleLengthLabel">20%</strong></div><input id="obstacleLength" max="100" min="1" step="1" type="range" value="20"/><div class="row"><button id="obstacleLengthMinus">−1%</button><input id="obstacleLengthInput" max="100" min="1" step="1" type="number" value="20"/><span>%</span><button id="obstacleLengthPlus">+1%</button></div><div class="row obstacle-delete-row"><button id="undoObstacle">最後の線を削除</button><button id="clearObstacles">内部反射線を全削除</button></div><div class="hint" id="obstacleCount">内部反射線：0本</div></div><div class="group" id="shapeGroup">
 <label>障害物（円・長方形）</label>
 <div class="shape-controls">
 <button type="button" data-mode="shape-select" id="shapeSelect">選択・移動</button>
@@ -159,9 +177,19 @@ button, input[type="button"], input[type="submit"], select {
   <button id="layoutPresetImport" type="button">JSONを読み込む</button>
   <input id="layoutPresetImportFile" type="file" accept=".json,application/json" style="display:none">
  </div>
- <div class="hint">円・長方形の障害物と内部反射線を、壁基準の相対座標で保存します。端末固有の壁座標・画像・発射地点・角度は変更しません。JSONファイルで別の端末へ受け渡せます。</div>
+ <div class="hint">円・長方形の障害物、内部反射線、ビジョンベースを、壁基準の相対座標で保存します。端末固有の壁座標・画像・発射地点・角度は変更しません。JSONファイルで別の端末へ受け渡せます。</div>
 </div>
-<div aria-hidden="true" style="display:none"><button id="reset" type="button"></button><input checked="" id="showReverse" type="checkbox"/><input checked="" id="showBounds" type="checkbox"/></div><div class="group"><div class="row device-preset-row"><div class="device-presets"><button class="primary" id="presetIPhone16" type="button">iPhone 16</button><button class="primary" id="presetIPhoneSE2" type="button">iPhone SE2</button><button class="primary" id="presetIPad" type="button">iPad（未設定）</button></div></div><div class="row" style="margin:4px 0 10px"><button id="saveDeviceSettings" type="button">選択中の機種に現在の設定を保存</button></div><div class="source-size-controls"><span>発射地点の中心点</span><div class="source-size-step"><button id="sourceSizeMinus" type="button" aria-label="中心点のサイズを5%小さく">−</button><strong id="sourceSizeLabel">100%</strong><button id="sourceSizePlus" type="button" aria-label="中心点のサイズを5%大きく">＋</button></div></div><div class="source-size-controls ray-width-controls"><span>反射線の太さ</span><div class="source-size-step"><button id="rayWidthMinus" type="button" aria-label="反射線を5%細く">−</button><strong id="rayWidthLabel">100%</strong><button id="rayWidthPlus" type="button" aria-label="反射線を5%太く">＋</button></div></div><div class="ball-diameter-controls"><label class="checkbox" style="margin:0"><input id="showBallShape" type="checkbox">正円を表示</label><strong>直径15.0%</strong></div><label>壁の座標（画像全体に対する割合）</label><div class="coord-grid"><div class="coord-card"><strong>左上</strong><label>X（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallX1" data-dir="-1" aria-label="wallX1を0.01%減らす">−</button><input id="wallX1" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallX1" data-dir="1" aria-label="wallX1を0.01%増やす">＋</button></span></label><label>Y（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallY1" data-dir="-1" aria-label="wallY1を0.01%減らす">−</button><input id="wallY1" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallY1" data-dir="1" aria-label="wallY1を0.01%増やす">＋</button></span></label><small id="wallPx1">画像読み込み後にpx座標を表示</small></div><div class="coord-card"><strong>右下</strong><label>X（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallX2" data-dir="-1" aria-label="wallX2を0.01%減らす">−</button><input id="wallX2" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallX2" data-dir="1" aria-label="wallX2を0.01%増やす">＋</button></span></label><label>Y（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallY2" data-dir="-1" aria-label="wallY2を0.01%減らす">−</button><input id="wallY2" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallY2" data-dir="1" aria-label="wallY2を0.01%増やす">＋</button></span></label><small id="wallPx2">画像読み込み後にpx座標を表示</small></div></div><div class="row"><button id="saveWallCoords">壁の座標を保存</button><button id="copyWallCoords">座標をコピー</button></div><label class="checkbox"><input id="wallLock" type="checkbox"/>壁の座標を固定（画像上の誤操作を防止）</label><div class="hint">%座標は画像の大きさに依存しません。同じ画面構成のスクショで再利用できます。画面比率やゲームの表示領域が違う端末では座標を調整してください。</div></div><div class="group"><label>画像の表示</label><div class="row"><button id="saveInitialCenter">現在の表示中心を初期位置に保存</button><button id="centerOnWall">壁の中心に移動</button><button id="focusRightGame">右側ゲームへ移動</button></div><div class="hint">横長のiPadスクショは、右側のゲームウインドウを自動で拡大表示します。ウインドウの位置・サイズを固定して使用してください。</div><div class="inline-label"><label for="zoomRange">表示倍率</label><strong id="zoomLabel">55%</strong></div><input id="zoomRange" max="200" min="10" step="1" type="range" value="55"/><div class="row"><button id="zoomMinus">−1%</button><input id="zoomInput" max="200" min="10" step="1" type="number" value="55"/><span>%</span><button id="zoomPlus">+1%</button><button id="zoomFit">画面に合わせる</button><button id="zoomReset">55%に戻す</button></div><label class="checkbox"><input id="zoomLock" type="checkbox"/>表示倍率を固定する</label><div class="hint">画像の縦横比は維持されます。2本指でピンチ拡大・縮小、2本指で画像を移動できます。倍率固定中は移動のみ可能です。</div></div><div class="group"><button class="primary" id="save">軌道付き画像を保存</button></div><div class="status" id="status">画像を読み込んでください。</div></aside></main><script>
+<div class="group" id="triggerGroup">
+ <label>ギミック追加</label>
+ <button type="button" id="addVisionBase" aria-expanded="false" aria-controls="visionBaseSettings">＋ ビジョンベースを追加</button>
+ <div id="visionBaseSettings" hidden>
+ <label class="checkbox"><input id="triggerEnabled" type="checkbox">ビジョンベースを有効にする（1回のみ発動）</label>
+ <div class="trigger-actions"><button type="button" id="triggerMoveCircle" data-mode="trigger-circle">判定円を配置・移動</button><button type="button" id="triggerMoveSpawn" data-mode="trigger-spawn">発射地点を配置・移動</button></div>
+ <div class="trigger-size"><label for="triggerDiameter">判定円の直径</label><input id="triggerDiameter" type="range" min="2" max="60" step="1" value="16"><strong id="triggerDiameterLabel">16%</strong></div>
+ <div class="trigger-info" id="triggerStatus">ギミックはOFFです。</div>
+ <div class="hint">紫の円に元の発射対象が初めて触れたとき、青い地点から同じ方向に発射。元の軌道はそのまま継続します。接触判定は中心軌道と紫の円の境界が実際に交わった場合のみです。円の内側から始まった場合は発動せず、外側から入り直した場合のみ発動します。2本目では再発動しません。位置・直径は壁を基準に保存します。</div>
+ </div>
+</div><div aria-hidden="true" style="display:none"><button id="reset" type="button"></button><input checked="" id="showReverse" type="checkbox"/><input checked="" id="showBounds" type="checkbox"/></div><div class="group"><div class="row device-preset-row"><div class="device-presets"><button class="primary" id="presetIPhone16" type="button">iPhone 16</button><button class="primary" id="presetIPhoneSE2" type="button">iPhone SE2</button><button class="primary" id="presetIPad" type="button">iPad（未設定）</button></div></div><div class="row" style="margin:4px 0 10px"><button id="saveDeviceSettings" type="button">選択中の機種に現在の設定を保存</button></div><div class="source-size-controls"><span>発射地点の中心点</span><div class="source-size-step"><button id="sourceSizeMinus" type="button" aria-label="中心点のサイズを5%小さく">−</button><strong id="sourceSizeLabel">100%</strong><button id="sourceSizePlus" type="button" aria-label="中心点のサイズを5%大きく">＋</button></div></div><div class="source-size-controls ray-width-controls"><span>反射線の太さ</span><div class="source-size-step"><button id="rayWidthMinus" type="button" aria-label="反射線を5%細く">−</button><strong id="rayWidthLabel">100%</strong><button id="rayWidthPlus" type="button" aria-label="反射線を5%太く">＋</button></div></div><div class="ball-diameter-controls"><label class="checkbox" style="margin:0"><input id="showBallShape" type="checkbox">正円を表示</label><strong>直径15.0%</strong></div><label>壁の座標（画像全体に対する割合）</label><div class="coord-grid"><div class="coord-card"><strong>左上</strong><label>X（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallX1" data-dir="-1" aria-label="wallX1を0.01%減らす">−</button><input id="wallX1" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallX1" data-dir="1" aria-label="wallX1を0.01%増やす">＋</button></span></label><label>Y（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallY1" data-dir="-1" aria-label="wallY1を0.01%減らす">−</button><input id="wallY1" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallY1" data-dir="1" aria-label="wallY1を0.01%増やす">＋</button></span></label><small id="wallPx1">画像読み込み後にpx座標を表示</small></div><div class="coord-card"><strong>右下</strong><label>X（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallX2" data-dir="-1" aria-label="wallX2を0.01%減らす">−</button><input id="wallX2" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallX2" data-dir="1" aria-label="wallX2を0.01%増やす">＋</button></span></label><label>Y（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallY2" data-dir="-1" aria-label="wallY2を0.01%減らす">−</button><input id="wallY2" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallY2" data-dir="1" aria-label="wallY2を0.01%増やす">＋</button></span></label><small id="wallPx2">画像読み込み後にpx座標を表示</small></div></div><div class="row"><button id="saveWallCoords">壁の座標を保存</button><button id="copyWallCoords">座標をコピー</button></div><label class="checkbox"><input id="wallLock" type="checkbox"/>壁の座標を固定（画像上の誤操作を防止）</label><div class="hint">%座標は画像の大きさに依存しません。同じ画面構成のスクショで再利用できます。画面比率やゲームの表示領域が違う端末では座標を調整してください。</div></div><div class="group"><label>画像の表示</label><div class="row"><button id="saveInitialCenter">現在の表示中心を初期位置に保存</button><button id="centerOnWall">壁の中心に移動</button><button id="focusRightGame">右側ゲームへ移動</button></div><div class="hint">画像を貼り付けると、選択中の機種の壁座標に合わせてフィールド全体を自動表示します。「右側ゲームへ移動」は手動でも使えます。</div><div class="inline-label"><label for="zoomRange">表示倍率</label><strong id="zoomLabel">55%</strong></div><input id="zoomRange" max="200" min="1" step="1" type="range" value="55"/><div class="row"><button id="zoomMinus">−1%</button><input id="zoomInput" max="200" min="1" step="1" type="number" value="55"/><span>%</span><button id="zoomPlus">+1%</button><button id="zoomFit">画面に合わせる</button><button id="zoomReset">55%に戻す</button></div><label class="checkbox"><input id="zoomLock" type="checkbox"/>表示倍率を固定する</label><div class="hint">画像の縦横比は維持されます。2本指でピンチ拡大・縮小、2本指で画像を移動できます。倍率固定中は移動のみ可能です。</div></div><div class="group"><button class="primary" id="save">軌道付き画像を保存</button></div><div class="status" id="status">画像を読み込んでください。</div></aside></main><script>
 (()=>{'use strict';const $=id=>document.getElementById(id),c=$('canvas'),ctx=c.getContext('2d'),viewer=$('viewer');
 
 // PC用レイアウト仕切り。スマホ・iPadでは表示しない。
@@ -346,19 +374,91 @@ function solidCollision(x,y,vx,vy){
     else if(far>eps){t=far;nx=exitNx;ny=exitNy}
    }
   }
-  if(Number.isFinite(t)&&t>eps&&(!best||t<best.t))best={t,nx,ny,reverseOnShallow,contactX,contactY,isCircle};
+  if(Number.isFinite(t)&&t>eps&&(!best||t<best.t))best={t,nx,ny,reverseOnShallow,contactX,contactY,isCircle,sideSector};
  }
  return best;
 }
 const STORAGE_KEY='reflection-wall-bounds-v1',OBSTACLE_KEY='reflection-obstacles-v1',LOCK_KEY='reflection-zoom-lock-v1',WALL_LOCK_KEY='reflection-wall-lock-v1';function saveObstacles(){try{localStorage.setItem(OBSTACLE_KEY,JSON.stringify(obstacles))}catch(e){}}function refreshObstacleCount(){$('obstacleCount').textContent='内部反射線：'+obstacles.length+'本'+(obstacleStart?'（終点を選択中）':'')}function restoreObstacles(){try{const v=JSON.parse(localStorage.getItem(OBSTACLE_KEY));if(Array.isArray(v))obstacles=v.filter(seg=>Array.isArray(seg)&&seg.length===2&&seg.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)).slice(0,100)}catch(e){}}restoreObstacles();function saveBounds(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(bounds))}catch(e){status('壁の保存ができません。ブラウザの保存設定を確認してください。')}}function restoreBounds(){try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));if(saved&&['x1','y1','x2','y2'].every(k=>typeof saved[k]==='number'&&Number.isFinite(saved[k])&&saved[k]>=0&&saved[k]<=1))bounds=saved}catch(e){}}restoreBounds();let angle=45,bounces=8;
-function clamp(x,a,b){return Math.max(a,Math.min(b,x))}function pos(p){return{x:p.x*c.width,y:p.y*c.height}}function point(e){const r=c.getBoundingClientRect();return{x:clamp((e.clientX-r.left)/r.width,0,1),y:clamp((e.clientY-r.top)/r.height,0,1)}}function setMode(m){mode=m;shapeDraft=null;shapePointer=null;aimPointer=null;aimStart=null;obstacleStart=null;obstacleHover=null;refreshObstacleCount();updateShapeControls();draw();document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m))}function status(s){$('status').textContent=s}
-function setZoom(pct){const n=Number(pct);if(!Number.isFinite(n))return;zoom=clamp(n,10,200)/100;$('zoomRange').value=String(Math.round(zoom*100));$('zoomInput').value=String(Math.round(zoom*100));$('zoomLabel').textContent=Math.round(zoom*100)+'%';try{localStorage.setItem('reflection-zoom-v1',String(zoom*100))}catch(e){}if(img)updateSize()}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}function pos(p){return{x:p.x*c.width,y:p.y*c.height}}function point(e){const r=c.getBoundingClientRect();return{x:clamp((e.clientX-r.left)/r.width,0,1),y:clamp((e.clientY-r.top)/r.height,0,1)}}const TRIGGER_KEY='reflection-launch-trigger-v1';
+let trigger={enabled:false,cx:.5,cy:.5,diameter:.16,spawnX:.25,spawnY:.65};
+try{
+ const v=JSON.parse(localStorage.getItem(TRIGGER_KEY));
+ if(v&&typeof v==='object'&&['cx','cy','diameter','spawnX','spawnY'].every(k=>Number.isFinite(v[k]))){
+  trigger={enabled:!!v.enabled,cx:v.cx,cy:v.cy,diameter:clamp(v.diameter,.02,.6),spawnX:v.spawnX,spawnY:v.spawnY};
+ }
+}catch(e){}
+function saveTrigger(){try{localStorage.setItem(TRIGGER_KEY,JSON.stringify(trigger))}catch(e){}}
+function triggerFrame(){const l=Math.min(bounds.x1,bounds.x2),t=Math.min(bounds.y1,bounds.y2);return {l,t,w:Math.abs(bounds.x2-bounds.x1),h:Math.abs(bounds.y2-bounds.y1)};}
+function triggerImagePos(rx,ry){const f=triggerFrame();return {x:f.l+f.w*rx,y:f.t+f.h*ry};}
+function triggerWallPos(p){const f=triggerFrame();return {x:(p.x-f.l)/Math.max(f.w,.001),y:(p.y-f.t)/Math.max(f.h,.001)};}
+function triggerPixelData(){const p=pos(triggerImagePos(trigger.cx,trigger.cy)),q=pos(triggerImagePos(trigger.spawnX,trigger.spawnY));const f=triggerFrame();return {p,q,r:f.w*c.width*trigger.diameter/2};}
+function triggerUI(){
+ $('triggerEnabled').checked=trigger.enabled;
+ $('triggerDiameter').value=Math.round(trigger.diameter*100);
+ $('triggerDiameterLabel').textContent=Math.round(trigger.diameter*100)+'%';
+ $('triggerStatus').textContent=trigger.enabled?'紫：判定円 / 青：新しい発射地点（中心軌道が紫の円に交差した場合のみ1回発動）':'ギミックはOFFです。';
+}
+function firstCircleContact(x,y,vx,vy,maxT,cx,cy,r){
+ // 厳密に「その反射区間で、判定円の外から中へ入る」瞬間だけを検出する。
+ // 始点が円の内部（または境界上）なら、新たな接触として扱わない。
+ // 反射方向のベクトル長に依存しない線分・円の交差計算を行う。
+ if(!(maxT>0&&r>0))return null;
+ const dx=vx*maxT,dy=vy*maxT;
+ const a=dx*dx+dy*dy;
+ if(a<=1e-16)return null;
+ const ox=x-cx,oy=y-cy;
+ const c0=ox*ox+oy*oy-r*r;
+ const boundaryTol=Math.max(1e-10,r*r*1e-10);
+ if(c0<=boundaryTol)return null;
+ const halfB=ox*dx+oy*dy;
+ if(halfB>=0)return null; // 円から離れていく方向には発動しない
+ const discriminant=halfB*halfB-a*c0;
+ if(discriminant<0)return null;
+ const u=(-halfB-Math.sqrt(Math.max(0,discriminant)))/a;
+ if(u<0||u>1)return null;
+ return u*maxT;
+}
+const visionBaseAdd=$('addVisionBase'),visionBaseSettings=$('visionBaseSettings');
+function setVisionBaseOpen(open){
+ visionBaseSettings.hidden=!open;
+ visionBaseAdd.setAttribute('aria-expanded',String(open));
+ visionBaseAdd.textContent=open?'ビジョンベースの設定を閉じる':'＋ ビジョンベースを追加';
+}
+setVisionBaseOpen(trigger.enabled);
+visionBaseAdd.addEventListener('click',()=>{
+ if(visionBaseSettings.hidden){
+  trigger.enabled=true;saveTrigger();triggerUI();setVisionBaseOpen(true);draw();
+  status('ビジョンベースを追加しました。紫の判定円と青い発射地点を配置してください。');
+ }else{setVisionBaseOpen(false)}
+});
+$('triggerEnabled').addEventListener('change',e=>{trigger.enabled=e.target.checked;saveTrigger();triggerUI();draw()});
+$('triggerDiameter').addEventListener('input',e=>{trigger.diameter=Number(e.target.value)/100;saveTrigger();triggerUI();draw()});
+triggerUI();
+function setMode(m){mode=m;shapeDraft=null;shapePointer=null;aimPointer=null;aimStart=null;obstacleStart=null;obstacleHover=null;refreshObstacleCount();updateShapeControls();draw();document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m))}function status(s){$('status').textContent=s}
+function setZoom(pct){const n=Number(pct);if(!Number.isFinite(n))return;zoom=clamp(n,1,200)/100;$('zoomRange').value=String(Math.round(zoom*100));$('zoomInput').value=String(Math.round(zoom*100));$('zoomLabel').textContent=Math.round(zoom*100)+'%';try{localStorage.setItem('reflection-zoom-v1',String(zoom*100))}catch(e){}if(img)updateSize()}
 function updateSize(){if(!img)return;c.width=img.naturalWidth;c.height=img.naturalHeight;c.style.width=(c.width*zoom)+'px';c.style.height=(c.height*zoom)+'px';refreshWallCoords();draw()}
 
 const INITIAL_CENTER_KEY='reflection-initial-view-center-v1';
 function wallCenter(){return {x:(bounds.x1+bounds.x2)/2,y:(bounds.y1+bounds.y2)/2}}
 function getInitialCenter(){try{const p=JSON.parse(localStorage.getItem(INITIAL_CENTER_KEY));if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)return p}catch(e){}return wallCenter()}
 function centerView(p){if(!img)return;const r=c.getBoundingClientRect(),v=viewer.getBoundingClientRect();viewer.scrollLeft+=r.left-v.left+p.x*r.width-viewer.clientWidth/2;viewer.scrollTop+=r.top-v.top+p.y*r.height-viewer.clientHeight/2}
+// 貼り付け・画像読み込み直後：フィールド四辺がビューア内に収まる最大倍率にする。
+// 画像全体ではなく、機種別に保存された壁の矩形をフィット対象にする。
+function fitFieldOnPaste(){
+ if(!img)return;
+ const wallW=Math.abs(bounds.x2-bounds.x1)*img.naturalWidth;
+ const wallH=Math.abs(bounds.y2-bounds.y1)*img.naturalHeight;
+ if(wallW<1||wallH<1){centerView(wallCenter());return;}
+ const availableW=Math.max(1,viewer.clientWidth-36);
+ const availableH=Math.max(1,viewer.clientHeight-36);
+ const fitPercent=Math.min(200,100*availableW/wallW,100*availableH/wallH);
+ // 小数倍率にして切り上げによるフィールドのはみ出しを防ぐ。
+ const fitted=Math.max(1,Math.floor(fitPercent*10)/10);
+ setZoom(fitted);
+ viewer.scrollLeft=0;viewer.scrollTop=0;
+ // canvasの寸法変更とスクロール領域が確定してから中心を合わせる。
+ requestAnimationFrame(()=>requestAnimationFrame(()=>centerView(wallCenter())));
+}
 function currentViewCenter(){const r=c.getBoundingClientRect(),v=viewer.getBoundingClientRect();return {x:clamp((v.left+viewer.clientWidth/2-r.left)/r.width,0,1),y:clamp((v.top+viewer.clientHeight/2-r.top)/r.height,0,1)}}
 $('saveInitialCenter').onclick=()=>{if(!img){status('先に画像を読み込んでください。');return}try{localStorage.setItem(INITIAL_CENTER_KEY,JSON.stringify(currentViewCenter()));status('現在の表示中心を初期位置として保存しました。')}catch(e){status('初期位置を保存できませんでした。')}};
 $('centerOnWall').onclick=()=>centerView(wallCenter());
@@ -394,26 +494,22 @@ function makeObstacle(center){
  return [p,q];
 }
 function setObstacleLength(value){const n=clamp(Math.round(Number(value)||1),1,100);$('obstacleLength').value=n;$('obstacleLengthInput').value=n;$('obstacleLengthLabel').textContent=n+'%';draw()}
-function load(file){if(!file||!file.type.startsWith('image/')){status('画像ファイルを選択してください。');return}const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{img=im;URL.revokeObjectURL(url);updateSize();// 読み込み時は端末の表示幅に収まる倍率を自動選択する。
-// 前回の拡大倍率が保存されていても、画像読み込み時には過度に拡大しない。
-const activeKey=getSelectedDeviceKey()||(im.naturalWidth>im.naturalHeight?'ipad':null);
-const savedZoom=activeKey?getDeviceZoom(activeKey):null;
-centerSourceOnWall();
-setMode('aim');
-if(activeKey==='ipad'||(!activeKey&&im.naturalWidth>im.naturalHeight)){
- // iPad用：保存した倍率、なければ右側ゲームの自動フィットを使う。
- focusRightGame(savedZoom);
- requestAnimationFrame(()=>centerView(source));
- status('右側ゲーム画面を表示し、発射地点を壁の中心に置きました。発射地点は緑の点をドラッグ、その他の場所は引っ張って角度を作れます。');
-}else{
- const availableWidth=Math.max(1,viewer.clientWidth-24);
- const fitPercent=Math.floor(availableWidth/im.naturalWidth*100);
- setZoom(savedZoom??Math.max(10,Math.min(55,fitPercent)));
- viewer.scrollLeft=0;viewer.scrollTop=0;
- requestAnimationFrame(()=>centerView(source));
- status('読み込みました。発射地点を壁の中心に置きました。緑の点をドラッグで移動し、それ以外を引っ張ると角度を作れます。');
+function load(file){
+ if(!file||!file.type.startsWith('image/')){status('画像ファイルを選択してください。');return}
+ const url=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{
+  img=im;URL.revokeObjectURL(url);
+  updateSize();
+  centerSourceOnWall();
+  setMode('aim');
+  // ペースト・ファイル選択ともに同じ動作。壁基準で拡大率と表示位置を決定する。
+  fitFieldOnPaste();
+  status('読み込みました。フィールド全体が画面に収まる倍率に調整しました。拡大・縮小と2本指移動は引き続き利用できます。');
+  draw();
+ };
+ im.onerror=()=>{URL.revokeObjectURL(url);status('画像を読み込めませんでした。')};
+ im.src=url;
 }
-draw()};im.onerror=()=>{URL.revokeObjectURL(url);status('画像を読み込めませんでした。')};im.src=url}
 function line(x1,y1,x2,y2,color,width=2){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}function dot(x,y,color,r=6){ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#fff';ctx.stroke()}
 function drawBallOutline(cx,cy,r,strokeColor='rgba(130,245,255,.9)'){
  ctx.save();
@@ -456,7 +552,15 @@ const segments=walls.concat(obstacles.map(seg=>seg.map(pos).map(q=>[q.x,q.y])));
 ctx.save();ctx.strokeStyle='#36f4ef';ctx.lineWidth=Math.max(3,w/180);for(const seg of obstacles){const p=pos(seg[0]),q=pos(seg[1]);line(p.x,p.y,q.x,q.y,'#36f4ef',Math.max(3,w/180))}if((mode==='obstacle-horizontal'||mode==='obstacle-vertical')&&obstacleHover){const [p0,p1]=makeObstacle(obstacleHover).map(pos);ctx.save();ctx.globalAlpha=.65;ctx.setLineDash([Math.max(6,w/120),Math.max(4,w/180)]);line(p0.x,p0.y,p1.x,p1.y,'#ffffff',Math.max(3,w/180));ctx.restore()}ctx.restore();
 for(let i=0;i<shapes.length;i++)paintShape(shapes[i],i===selectedShape,false);
 if(shapeDraft)paintShape(shapeDraft,false,true);
-let x=clamp(s.x,a.x,b.x),y=clamp(s.y,a.y,b.y);const rad=angle*Math.PI/180;let vx=Math.cos(rad),vy=-Math.sin(rad);let lastHit=-1;
+if(trigger.enabled){
+ const {p,q,r}=triggerPixelData();
+ ctx.save();ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);
+ ctx.fillStyle='rgba(183,108,255,.12)';ctx.fill();ctx.strokeStyle='#cc93ff';ctx.lineWidth=Math.max(2,w/420);ctx.setLineDash([Math.max(6,w/140),Math.max(4,w/240)]);ctx.stroke();ctx.setLineDash([]);
+ dot(p.x,p.y,'#a855f7',Math.max(5,w/240));
+ dot(q.x,q.y,'#38bdf8',Math.max(8,w/140));
+ ctx.restore();
+}
+const rad=angle*Math.PI/180;let extraShot=null;
 ctx.lineWidth=Math.max(2,w/250);ctx.lineJoin='round';
 function drawFirstBounceExtension(hitX,hitY,dirX,dirY){
  const times=[];
@@ -472,6 +576,8 @@ function drawFirstBounceExtension(hitX,hitY,dirX,dirY){
   ctx.restore();
  }
 }
+function traceRay(startX,startY,startVx,startVy,secondary=false){
+let x=clamp(startX,a.x,b.x),y=clamp(startY,a.y,b.y),vx=startVx,vy=startVy;
 for(let i=0;i<=bounces;i++){
  let best=null;
  for(let j=0;j<segments.length;j++){
@@ -483,14 +589,23 @@ for(let i=0;i<=bounces;i++){
  }
  const solid=solidCollision(x,y,vx,vy);
  const blocked=solid&&(!best||solid.t<best.t);
- if(blocked)best={t:solid.t,j:-1,nx:solid.nx,ny:solid.ny,reverseOnShallow:solid.reverseOnShallow,contactX:solid.contactX,contactY:solid.contactY,isCircle:solid.isCircle};
+ if(blocked)best={t:solid.t,j:-1,nx:solid.nx,ny:solid.ny,reverseOnShallow:solid.reverseOnShallow,contactX:solid.contactX,contactY:solid.contactY,isCircle:solid.isCircle,sideSector:solid.sideSector};
  if(!best)break;
+ // 元の対象だけがギミックを一度だけ作動させる。2本目は連鎖発動しない。
+ if(!secondary&&trigger.enabled&&!extraShot){
+  const g=triggerPixelData();
+  // ビジョンベースは主軌道の中心線が紫の判定円に到達した場合だけ発動。
+  // 表示用の発射対象（直径15%）の半径を加算すると、円が離れていても
+  // 早期発動して見えるため、判定円そのものとの交差のみを使用する。
+  const hitT=firstCircleContact(x,y,vx,vy,best.t,g.p.x,g.p.y,g.r);
+  if(hitT!==null)extraShot={x:g.q.x,y:g.q.y,vx,vy,hitX:x+vx*hitT,hitY:y+vy*hitT};
+ }
  const nx=x+vx*best.t,ny=y+vy*best.t;
  const green=Math.round(255*(bounces===0?0:i/bounces));
- if($('showBallShape').checked)drawBallSweep(x,y,nx,ny,ballRadius);
- line(x,y,nx,ny,`rgb(255,${green},0)`,Math.max(2,w/250)*rayWidthPercent/100);
- if($('showBallShape').checked)drawBallOutline(nx,ny,ballRadius);
- if(i===0&&best.j>=0&&best.j<4)drawFirstBounceExtension(nx,ny,vx,vy);
+ if($('showBallShape').checked&&!secondary)drawBallSweep(x,y,nx,ny,ballRadius);
+ line(x,y,nx,ny,secondary?'#38bdf8':`rgb(255,${green},0)`,Math.max(2,w/250)*rayWidthPercent/100);
+ if($('showBallShape').checked&&!secondary)drawBallOutline(nx,ny,ballRadius);
+ if(!secondary&&i===0&&best.j>=0&&best.j<4)drawFirstBounceExtension(nx,ny,vx,vy);
  x=nx;y=ny;
  const incomingVx=vx,incomingVy=vy;
  // For solid obstacles use their contact normal; for lines use their tangent.
@@ -521,6 +636,14 @@ for(let i=0;i<=bounces;i++){
  const shift=Math.max(0.001,Math.min(w,h)*0.000001);
  x+=vx*shift;y+=vy*shift;
 }
+}
+traceRay(s.x,s.y,Math.cos(rad),-Math.sin(rad));
+if(extraShot){
+ // 紫の円のどこで実際に発動したかを示す小さな点。
+ ctx.save();dot(extraShot.hitX,extraShot.hitY,'#e9b9ff',Math.max(3,w/350));
+ dot(extraShot.x,extraShot.y,'#38bdf8',Math.max(8,w/140));ctx.restore();
+ traceRay(extraShot.x,extraShot.y,extraShot.vx,extraShot.vy,true);
+}
 
 if(aimPointer&&aimStart){ctx.save();ctx.lineWidth=Math.max(2,w/400);ctx.setLineDash([Math.max(5,w/160),Math.max(4,w/200)]);ctx.strokeStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.moveTo(aimPointer.x*w,aimPointer.y*h);ctx.lineTo(aimStart.x*w,aimStart.y*h);ctx.stroke();ctx.setLineDash([]);dot(aimStart.x*w,aimStart.y*h,'#ffda55',Math.max(4,w/230));dot(aimPointer.x*w,aimPointer.y*h,'#a5b4fc',Math.max(4,w/230));ctx.restore()}
 if($('showReverse').checked){
@@ -541,7 +664,13 @@ if($('showReverse').checked){
   }
 }
 }
-function setAngle(n){if(!Number.isFinite(n))return;angle=Math.round((((n%360)+360)%360)*20)/20;if(angle>=360)angle=0;$('angleLabel').textContent=angle.toFixed(2)+'°';draw()}
+function refreshAngleLabels(){
+ const normalize=n=>((n%360)+360)%360;
+ $('angleLabel').textContent=angle.toFixed(2)+'°';
+ $('angleMirrorX').textContent=normalize(360-angle).toFixed(2)+'°';
+ $('angleMirrorY').textContent=normalize(180-angle).toFixed(2)+'°';
+}
+function setAngle(n){if(!Number.isFinite(n))return;angle=Math.round((((n%360)+360)%360)*20)/20;if(angle>=360)angle=0;refreshAngleLabels();draw()}
 $('file').addEventListener('change',e=>load(e.target.files[0]));document.addEventListener('paste',e=>{const item=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(item){e.preventDefault();load(item.getAsFile())}});$('paste').onclick=async()=>{try{const items=await navigator.clipboard.read();for(const item of items){const type=item.types.find(t=>t.startsWith('image/'));if(type){load(await item.getType(type));return}}status('クリップボードに画像がありません。Ctrl + Vも試してください。')}catch(e){status('ブラウザが直接貼り付けを許可していません。Ctrl + Vを試してください。')}};
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));function updateAim(p){if(!aimStart)return;aimPointer=p;const dx=(aimStart.x-p.x)*c.width,dy=(p.y-aimStart.y)*c.height;if(Math.hypot(dx,dy)<2){draw();return}setAngle(Math.atan2(dy,dx)*180/Math.PI)}
 // iPhone / Android: 2本指のピンチズームとパン。1本指は従来の編集操作。
@@ -550,7 +679,7 @@ function gestureMetrics(){const a=[...fingers.values()];return {mx:(a[0].x+a[1].
 function beginGesture(){
  const m=gestureMetrics(),rect=c.getBoundingClientRect();
  // 1本目で動かした壁・発射地点・角度・追加線は2本指に切り替わった時点で元に戻す。
- if(preTouch){bounds={...preTouch.bounds};source={...preTouch.source};angle=preTouch.angle;obstacles=preTouch.obstacles.map(seg=>seg.map(p=>({...p})));shapes=preTouch.shapes.map(sh=>({...sh}));selectedShape=preTouch.selectedShape;shapeDraft=null;shapePointer=null;updateShapeControls();$('angleLabel').textContent=angle.toFixed(2)+'°';refreshObstacleCount();refreshWallCoords();draw()}
+ if(preTouch){bounds={...preTouch.bounds};source={...preTouch.source};angle=preTouch.angle;obstacles=preTouch.obstacles.map(seg=>seg.map(p=>({...p})));shapes=preTouch.shapes.map(sh=>({...sh}));selectedShape=preTouch.selectedShape;trigger={...preTouch.trigger};triggerUI();shapeDraft=null;shapePointer=null;updateShapeControls();refreshAngleLabels();refreshObstacleCount();refreshWallCoords();draw()}
  drag=null;sourceFingerOffset=false;aimPointer=null;aimStart=null;obstacleHover=null;
  gesture={zoomStart:zoom,distStart:Math.max(1,m.dist),imageX:(m.mx-rect.left)/rect.width,imageY:(m.my-rect.top)/rect.height};
 }
@@ -564,12 +693,19 @@ c.addEventListener('pointerdown',e=>{
  if(!img)return;
  if(e.pointerType==='touch'){
    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});c.setPointerCapture(e.pointerId);
-   if(fingers.size===1){suppressTouch=false;preTouch={bounds:{...bounds},source:{...source},angle,obstacles:obstacles.map(seg=>seg.map(p=>({...p}))),shapes:shapes.map(sh=>({...sh})),selectedShape}}
+   if(fingers.size===1){suppressTouch=false;preTouch={bounds:{...bounds},source:{...source},angle,obstacles:obstacles.map(seg=>seg.map(p=>({...p}))),shapes:shapes.map(sh=>({...sh})),selectedShape,trigger:{...trigger}}}
    if(fingers.size===2){suppressTouch=true;beginGesture();return}
    if(fingers.size>2)return;
  }
  if(gesture||suppressTouch)return;
  const p=point(e);
+ if(mode==='trigger-circle'||mode==='trigger-spawn'){
+  if(!trigger.enabled){trigger.enabled=true;triggerUI();saveTrigger()}
+  drag=mode;const rp=triggerWallPos(p);
+  if(mode==='trigger-circle'){trigger.cx=rp.x;trigger.cy=rp.y;}
+  else {trigger.spawnX=rp.x;trigger.spawnY=rp.y;}
+  c.setPointerCapture(e.pointerId);draw();return;
+ }
  if(mode==='shape-circle'||mode==='shape-rect'){
   drag='shape-create';shapeDraft=shapeFromControl(mode==='shape-circle'?'circle':'rect',p);
   constrainShape(shapeDraft);c.setPointerCapture(e.pointerId);draw();return;
@@ -599,7 +735,12 @@ c.addEventListener('pointermove',e=>{
    if(gesture){if(fingers.size>=2)moveGesture();return}
    if(suppressTouch)return;
  }
- if(drag==='shape-create'&&shapeDraft){
+ if(drag==='trigger-circle'||drag==='trigger-spawn'){
+  const p=triggerWallPos(point(e));
+  if(drag==='trigger-circle'){trigger.cx=p.x;trigger.cy=p.y;}
+  else{trigger.spawnX=p.x;trigger.spawnY=p.y;}
+  draw();
+ }else if(drag==='shape-create'&&shapeDraft){
   const p=point(e);shapeDraft.x=p.x;shapeDraft.y=p.y;constrainShape(shapeDraft);draw();
  }else if(drag==='shape-move'&&selectedShape>=0){
   const p=point(e),sh=shapes[selectedShape];
@@ -635,6 +776,7 @@ c.addEventListener('wheel', e=>{
 },{passive:false});
 c.addEventListener('pointerleave',()=>{if((mode==='obstacle-horizontal'||mode==='obstacle-vertical')&&!gesture&&!drag){obstacleHover=null;draw()}});
 function endDrag(commitObstacle=false){
+ if(drag==='trigger-circle'||drag==='trigger-spawn'){if(commitObstacle)saveTrigger();}
  if(drag==='shape-create'){
   if(commitObstacle&&shapeDraft){shapes.push(shapeDraft);selectedShape=shapes.length-1;saveShapes();status('障害物を追加しました（'+shapes.length+'個）。')}
   shapeDraft=null;updateShapeControls();
@@ -658,6 +800,7 @@ function endPointer(e){if(e.pointerType==='touch'){
  }
  // 最終的な指の位置を反映してから確定する。
  if(drag==='obstacle'&&e.type==='pointerup')obstacleHover=point(e);
+ if(e.type==='pointerup'&&(drag==='trigger-circle'||drag==='trigger-spawn')){const p=triggerWallPos(point(e));if(drag==='trigger-circle'){trigger.cx=p.x;trigger.cy=p.y;}else{trigger.spawnX=p.x;trigger.spawnY=p.y;}}
  if(e.type==='pointerup'&&drag==='shape-create'&&shapeDraft){const p=point(e);shapeDraft.x=p.x;shapeDraft.y=p.y;constrainShape(shapeDraft)}
  if(e.type==='pointerup'&&drag==='shape-move'&&selectedShape>=0){const p=point(e),sh=shapes[selectedShape];sh.x=shapeLast.x+p.x-shapePointer.x;sh.y=shapeLast.y+p.y-shapePointer.y;constrainShape(sh)}
  endDrag(e.type==='pointerup');
@@ -797,7 +940,13 @@ function currentLayout(name){
   format:'reflection-wall-relative-layout',version:1,name,
   savedAt:new Date().toISOString(),
   shapes:shapes.map(sh=>({...relativePoint(sh,f),type:sh.type,w:sh.w,h:sh.h})),
-  lines:obstacles.map(seg=>seg.map(p=>relativePoint(p,f)))
+  lines:obstacles.map(seg=>seg.map(p=>relativePoint(p,f))),
+  visionBase:{
+   enabled:!!trigger.enabled,
+   cx:trigger.cx,cy:trigger.cy,
+   diameter:trigger.diameter,
+   spawnX:trigger.spawnX,spawnY:trigger.spawnY
+  }
  };
 }
 function validCoord(n){return typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<100;}
@@ -816,7 +965,15 @@ function validatedLayout(data){
     throw Error('内部反射線の座標が不正です。');
   return seg.map(p=>({x:p.x,y:p.y}));
  });
- return {name:String(data.name||'読込配置').trim().slice(0,60)||'読込配置',shapes:cleanShapes,lines:cleanLines};
+ let cleanVisionBase=null;
+ if(data.visionBase!=null){
+  const vb=data.visionBase;
+  if(!vb||!validCoord(vb.cx)||!validCoord(vb.cy)||!validCoord(vb.spawnX)||!validCoord(vb.spawnY)||
+     !validCoord(vb.diameter)||vb.diameter<=0||vb.diameter>1)
+    throw Error('ビジョンベースの座標または大きさが不正です。');
+  cleanVisionBase={enabled:!!vb.enabled,cx:vb.cx,cy:vb.cy,diameter:vb.diameter,spawnX:vb.spawnX,spawnY:vb.spawnY};
+ }
+ return {name:String(data.name||'読込配置').trim().slice(0,60)||'読込配置',shapes:cleanShapes,lines:cleanLines,visionBase:cleanVisionBase};
 }
 function storeLayouts(){
  try{localStorage.setItem(LAYOUT_PRESETS_KEY,JSON.stringify(layoutPresets));return true}
@@ -835,6 +992,10 @@ function applyLayout(data){
  // 壁外にはみ出る相対座標も切り捨てずに復元する。
  shapes=v.shapes.map(sh=>({...imagePoint(sh,f),type:sh.type,w:sh.w,h:sh.h}));
  obstacles=v.lines.map(seg=>seg.map(pt=>imagePoint(pt,f)));
+ if(v.visionBase){
+  trigger={enabled:v.visionBase.enabled,cx:v.visionBase.cx,cy:v.visionBase.cy,diameter:v.visionBase.diameter,spawnX:v.visionBase.spawnX,spawnY:v.visionBase.spawnY};
+  saveTrigger();triggerUI();setVisionBaseOpen(trigger.enabled);
+ }
  selectedShape=-1;shapeDraft=null;obstacleHover=null;
  saveShapes();saveObstacles();refreshObstacleCount();updateShapeControls();setMode('aim');draw();
  return v.name;
@@ -944,5 +1105,5 @@ $('shapeWidth').oninput=()=>{const sh=shapes[selectedShape]||shapeDraft;if(sh){s
 $('shapeHeight').oninput=()=>{const sh=shapes[selectedShape]||shapeDraft;if(sh&&sh.type==='rect'){sh.h=Number($('shapeHeight').value)/100;constrainShape(sh);if(selectedShape>=0)saveShapes();}updateShapeControls();draw()};
 $('shapeDelete').onclick=()=>{if(selectedShape>=0){shapes.splice(selectedShape,1);selectedShape=-1;saveShapes();updateShapeControls();draw()}};
 $('shapeClear').onclick=()=>{shapes=[];selectedShape=-1;shapeDraft=null;saveShapes();updateShapeControls();draw()};
-$('obstacleLength').oninput=e=>setObstacleLength(e.target.value);$('obstacleLengthInput').onchange=e=>setObstacleLength(e.target.value);$('obstacleLengthMinus').onclick=()=>setObstacleLength(Number($('obstacleLengthInput').value)-1);$('obstacleLengthPlus').onclick=()=>setObstacleLength(Number($('obstacleLengthInput').value)+1);function applyZoomLock(){const locked=$('zoomLock').checked;['zoomRange','zoomInput','zoomMinus','zoomPlus','zoomFit','zoomReset'].forEach(id=>$(id).disabled=locked);try{localStorage.setItem(LOCK_KEY,locked?'1':'0')}catch(e){}}$('zoomLock').onchange=applyZoomLock;try{$('zoomLock').checked=localStorage.getItem(LOCK_KEY)==='1'}catch(e){}applyZoomLock();$('zoomMinus').onclick=()=>setZoom(Math.round(zoom*100)-1);$('zoomPlus').onclick=()=>setZoom(Math.round(zoom*100)+1);$('zoomRange').oninput=e=>setZoom(e.target.value);$('zoomInput').onchange=e=>setZoom(e.target.value);$('zoomReset').onclick=()=>setZoom(55);$('zoomFit').onclick=()=>{if(!img)return;const r=viewer.getBoundingClientRect();setZoom(Math.floor(Math.min((r.width-24)/img.naturalWidth,(r.height-24)/img.naturalHeight)*100))};try{const z=Number(localStorage.getItem('reflection-zoom-v1'));if(z>=10&&z<=200)setZoom(z)}catch(e){}document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setAngle(angle+Number(b.dataset.step)));document.querySelectorAll('[data-angle-preset]').forEach(b=>b.onclick=()=>{setAngle(Number(b.dataset.anglePreset));setMode('aim')});function setBounces(v){bounces=clamp(Math.floor(Number(v)||0),0,200);$('bounces').value=bounces;draw()}$('bounces').oninput=e=>setBounces(e.target.value);$('bounceMinus').onclick=()=>setBounces(bounces-1);$('bouncePlus').onclick=()=>setBounces(bounces+1);$('undoObstacle').onclick=()=>{obstacles.pop();saveObstacles();refreshObstacleCount();draw()};$('clearObstacles').onclick=()=>{obstacles=[];obstacleStart=null;saveObstacles();refreshObstacleCount();draw()};$('showBounds').onchange=draw;$('showReverse').onchange=draw;$('reset').onclick=()=>{bounds={x1:.05,y1:.12,x2:.95,y2:.88};centerSourceOnWall();saveBounds();refreshWallCoords();draw();status('壁を初期化し、発射地点を壁の中心に戻しました。')};refreshObstacleCount();$('save').onclick=()=>{if(!img){status('先に画像を読み込んでください。');return}const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='reflection_result.png';a.click()};setMode('aim');draw();})();
+$('obstacleLength').oninput=e=>setObstacleLength(e.target.value);$('obstacleLengthInput').onchange=e=>setObstacleLength(e.target.value);$('obstacleLengthMinus').onclick=()=>setObstacleLength(Number($('obstacleLengthInput').value)-1);$('obstacleLengthPlus').onclick=()=>setObstacleLength(Number($('obstacleLengthInput').value)+1);function applyZoomLock(){const locked=$('zoomLock').checked;['zoomRange','zoomInput','zoomMinus','zoomPlus','zoomFit','zoomReset'].forEach(id=>$(id).disabled=locked);try{localStorage.setItem(LOCK_KEY,locked?'1':'0')}catch(e){}}$('zoomLock').onchange=applyZoomLock;try{$('zoomLock').checked=localStorage.getItem(LOCK_KEY)==='1'}catch(e){}applyZoomLock();$('zoomMinus').onclick=()=>setZoom(Math.round(zoom*100)-1);$('zoomPlus').onclick=()=>setZoom(Math.round(zoom*100)+1);$('zoomRange').oninput=e=>setZoom(e.target.value);$('zoomInput').onchange=e=>setZoom(e.target.value);$('zoomReset').onclick=()=>setZoom(55);$('zoomFit').onclick=()=>{if(!img)return;const r=viewer.getBoundingClientRect();setZoom(Math.floor(Math.min((r.width-24)/img.naturalWidth,(r.height-24)/img.naturalHeight)*100))};try{const z=Number(localStorage.getItem('reflection-zoom-v1'));if(z>=10&&z<=200)setZoom(z)}catch(e){}document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setAngle(angle+Number(b.dataset.step)));document.querySelectorAll('[data-angle-preset]').forEach(b=>b.onclick=()=>{setAngle(Number(b.dataset.anglePreset));setMode('aim')});function setBounces(v){bounces=clamp(Math.floor(Number(v)||0),0,200);$('bounces').value=bounces;draw()}$('bounces').oninput=e=>setBounces(e.target.value);$('bounceMinus').onclick=()=>setBounces(bounces-1);$('bouncePlus').onclick=()=>setBounces(bounces+1);$('undoObstacle').onclick=()=>{obstacles.pop();saveObstacles();refreshObstacleCount();draw()};$('clearObstacles').onclick=()=>{obstacles=[];obstacleStart=null;saveObstacles();refreshObstacleCount();draw()};$('showBounds').onchange=draw;$('showReverse').onchange=draw;$('reset').onclick=()=>{bounds={x1:.05,y1:.12,x2:.95,y2:.88};centerSourceOnWall();saveBounds();refreshWallCoords();draw();status('壁を初期化し、発射地点を壁の中心に戻しました。')};refreshObstacleCount();$('save').onclick=()=>{if(!img){status('先に画像を読み込んでください。');return}const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='reflection_result.png';a.click()};refreshAngleLabels();setMode('aim');draw();})();
 </script></body></html>
