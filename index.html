@@ -356,8 +356,8 @@ button, input[type="button"], input[type="submit"], select {
 </div>
 <div class="shape-selection" id="shapeSelection"></div>
 <div class="shape-dimensions">
-<label>横幅・直径 <strong id="shapeWidthLabel">20%</strong><div class="circle-size-step"><button type="button" id="circleSizeMinus" aria-label="円の直径を1%小さく">−1</button><input id="shapeWidth" type="range" min="2" max="100" step="1" value="20"><button type="button" id="circleSizePlus" aria-label="円の直径を1%大きく">＋1</button></div></label>
-<label>縦幅 <strong id="shapeHeightLabel">20%</strong><input id="shapeHeight" type="range" min="2" max="100" step="1" value="20"></label>
+<label>横幅・直径 <strong id="shapeWidthLabel">25%</strong><div class="circle-size-step"><button type="button" id="circleSizeMinus" aria-label="障害物の横幅・直径を1%小さく">−1</button><input id="shapeWidth" type="range" min="2" max="100" step="1" value="25"><button type="button" id="circleSizePlus" aria-label="障害物の横幅・直径を1%大きく">＋1</button></div></label>
+<label>縦幅 <strong id="shapeHeightLabel">25%</strong><div class="circle-size-step"><button type="button" id="shapeHeightMinus" aria-label="障害物の縦幅を1%小さく">−1</button><input id="shapeHeight" type="range" min="2" max="100" step="1" value="25"><button type="button" id="shapeHeightPlus" aria-label="障害物の縦幅を1%大きく">＋1</button></div></label>
 </div>
 <div class="inline-label"><label for="circleShallowAngle">円の反転角度</label><strong id="circleShallowAngleLabel">10°</strong></div>
 <input type="range" id="circleShallowAngle" min="0" max="45" step="1" value="10" aria-label="円への浅い入射角の閾値"/>
@@ -518,8 +518,10 @@ function updateShapeControls(){
  $('shapeWidthLabel').textContent=$('shapeWidth').value+'%';
  $('shapeHeightLabel').textContent=$('shapeHeight').value+'%';
  $('shapeHeight').disabled=!!sh&&sh.type==='circle'||mode==='shape-circle';
- $('circleSizeMinus').disabled=!!sh&&sh.type!=='circle';
- $('circleSizePlus').disabled=!!sh&&sh.type!=='circle';
+ $('circleSizeMinus').disabled=false;
+ $('circleSizePlus').disabled=false;
+ $('shapeHeightMinus').disabled=$('shapeHeight').disabled;
+ $('shapeHeightPlus').disabled=$('shapeHeight').disabled;
  $('shapeDelete').disabled=selectedShape<0;
  $('shapeSelection').textContent=selectedShape>=0?
  ('選択中：'+(sh.type==='circle'?'円':'長方形')+' '+(selectedShape+1)+' / 全'+shapes.length+'個'):
@@ -1604,19 +1606,20 @@ document.addEventListener('keydown',e=>{
  }
 });
 $('shapeWidth').oninput=()=>{const sh=shapes[selectedShape]||shapeDraft;if(sh){sh.w=Number($('shapeWidth').value)/100;constrainShape(sh);if(selectedShape>=0)saveShapes();}updateShapeControls();draw()};
-// 選択中の円（または次に追加する円）の直径をフィールド横幅の1%ずつ調整。
-function changeCircleSize(step){
- const sh=shapes[selectedShape]||shapeDraft;
- if(sh&&sh.type!=='circle')return;
- const current=sh?Math.round(sh.w*100):Number($('shapeWidth').value);
- const next=Math.max(2,Math.min(100,current+step));
- $('shapeWidth').value=String(next);
- if(sh){sh.w=next/100;constrainShape(sh);if(selectedShape>=0)saveShapes();}
- updateShapeControls();draw();
+// スライダーとボタンは共通の値を使い、選択中の障害物があればその形状も更新する。
+function adjustShapeDimension(axis,step){
+ const input=$(axis==='w'?'shapeWidth':'shapeHeight');
+ if(input.disabled)return;
+ const next=Math.max(2,Math.min(100,Math.round(Number(input.value))+step));
+ if(next===Number(input.value))return;
+ input.value=String(next);
+ input.dispatchEvent(new Event('input',{bubbles:true}));
 }
-$('circleSizeMinus').onclick=()=>changeCircleSize(-1);
-$('circleSizePlus').onclick=()=>changeCircleSize(1);
+$('circleSizeMinus').onclick=()=>adjustShapeDimension('w',-1);
+$('circleSizePlus').onclick=()=>adjustShapeDimension('w',1);
 $('shapeHeight').oninput=()=>{const sh=shapes[selectedShape]||shapeDraft;if(sh&&sh.type==='rect'){sh.h=Number($('shapeHeight').value)/100;constrainShape(sh);if(selectedShape>=0)saveShapes();}updateShapeControls();draw()};
+$('shapeHeightMinus').onclick=()=>adjustShapeDimension('h',-1);
+$('shapeHeightPlus').onclick=()=>adjustShapeDimension('h',1);
 $('shapeDelete').onclick=()=>{if(selectedShape>=0){shapes.splice(selectedShape,1);selectedShape=-1;saveShapes();updateShapeControls();draw()}};
 $('shapeClear').onclick=()=>{shapes=[];selectedShape=-1;shapeDraft=null;saveShapes();updateShapeControls();draw()};
 $('obstacleLength').oninput=e=>setObstacleLength(e.target.value);$('obstacleLengthInput').onchange=e=>setObstacleLength(e.target.value);$('obstacleLengthMinus').onclick=()=>setObstacleLength(Number($('obstacleLengthInput').value)-1);$('obstacleLengthPlus').onclick=()=>setObstacleLength(Number($('obstacleLengthInput').value)+1);function applyZoomLock(){const locked=$('zoomLock').checked;['zoomRange','zoomInput','zoomMinus','zoomPlus','zoomFit','zoomReset'].forEach(id=>$(id).disabled=locked);try{localStorage.setItem(LOCK_KEY,locked?'1':'0')}catch(e){}}$('zoomLock').onchange=applyZoomLock;try{$('zoomLock').checked=localStorage.getItem(LOCK_KEY)==='1'}catch(e){}applyZoomLock();$('zoomMinus').onclick=()=>setZoom(Math.round(zoom*100)-1);$('zoomPlus').onclick=()=>setZoom(Math.round(zoom*100)+1);$('zoomRange').oninput=e=>setZoom(e.target.value);$('zoomInput').onchange=e=>setZoom(e.target.value);$('zoomReset').onclick=()=>setZoom(55);$('zoomFit').onclick=()=>{if(!img)return;const r=viewer.getBoundingClientRect();setZoom(Math.floor(Math.min((r.width-24)/img.naturalWidth,(r.height-24)/img.naturalHeight)*100))};try{const z=Number(localStorage.getItem('reflection-zoom-v1'));if(z>=10&&z<=200)setZoom(z)}catch(e){}document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setAngle(angle+Number(b.dataset.step)));document.querySelectorAll('[data-angle-preset]').forEach(b=>b.onclick=()=>{setAngle(Number(b.dataset.anglePreset));setMode('aim')});$('undoObstacle').onclick=()=>{obstacles.pop();saveObstacles();refreshObstacleCount();draw()};$('clearObstacles').onclick=()=>{obstacles=[];obstacleStart=null;saveObstacles();refreshObstacleCount();draw()};$('showBounds').onchange=draw;$('showReverse').onchange=draw;$('reset').onclick=()=>{bounds={x1:.05,y1:.12,x2:.95,y2:.88};centerSourceOnWall();saveBounds();refreshWallCoords();draw();status('壁を初期化し、発射地点を壁の中心に戻しました。')};refreshObstacleCount();$('save').onclick=()=>{if(!img){status('先に画像を読み込んでください。');return}const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='reflection_result.png';a.click()};refreshAngleLabels();setMode('aim');draw();})();
