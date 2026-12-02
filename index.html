@@ -306,26 +306,67 @@ button, input[type="button"], input[type="submit"], select {
 .circle-size-step input[type=range]{flex:1;width:0;min-width:20px}
 .sidebar .circle-size-step button{flex:0 0 31px;min-width:31px;min-height:27px;padding:3px 2px;font-size:11px}
 .sidebar .circle-size-step button:disabled{opacity:.4;cursor:not-allowed}
-</style></head><body><main class="layout"><section class="viewer" id="viewer"><canvas height="700" id="canvas" width="500"></canvas></section><div id="panelDivider" class="panel-divider" role="separator" aria-label="画像表示と操作パネルの幅を変更" aria-orientation="vertical" tabindex="0" title="左右にドラッグして幅を変更（ダブルクリックで初期値に戻す）"></div><aside class="sidebar"><div class="quick-actions"><button class="aim-top-button" data-mode="aim" id="aim">角度をドラッグ</button><button id="paste">クリップボード</button></div><div class="group compact-control-row"><div class="angle-compact"><div class="angle-readouts" aria-label="現在の角度とX軸・Y軸反転した角度"><span class="value" id="angleLabel">45.00°</span><span class="axis-angle">X軸 <b id="angleMirrorX">315.00°</b></span><span class="axis-angle">Y軸 <b id="angleMirrorY">135.00°</b></span></div><div class="compact-buttons"><button data-step="-0.05">−0.05°</button><button data-step="0.05">＋0.05°</button></div></div><div class="distance-compact"><div class="compact-bounce-label">移動距離 <input aria-label="本体の移動距離（縦壁何本分）" id="mainDistance" min="0.1" max="20" step="0.1" type="number" value="5.0"><span class="unit">本</span></div><input id="mainDistanceRange" type="range" min="0.1" max="20" step="0.1" value="5" aria-label="本体の移動距離をスライダーで設定"><div class="compact-buttons"><button id="mainDistanceMinus" aria-label="移動距離を0.1減らす">−0.1</button><button id="mainDistancePlus" aria-label="移動距離を0.1増やす">＋0.1</button></div></div></div><div class="angle-presets" aria-label="保存角度"><button type="button" data-angle-preset="150.30" title="150.30°に設定">V <span>150.30°</span></button><button type="button" data-angle-preset="159.20" title="159.20°に設定">N <span>159.20°</span></button></div><div class="group"><label>スクリーンショット</label><input accept="image/*" id="file" type="file"/></div><div class="group" id="shapeGroup">
+</style><style>.sidebar .shape-selection:empty,.sidebar .coord-card small:empty{display:none!important}.sidebar .group{margin-bottom:5px;padding-bottom:6px}</style><style>
+/* 角度と移動距離を同じ幅で配置し、X軸・Y軸角度は次の行へ */
+.sidebar .compact-control-row,
+.sidebar > .compact-control-row,
+.compact-control-row{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+  align-items:end;
+}
+.sidebar .compact-control-row .angle-compact,
+.sidebar .compact-control-row .distance-compact{
+  grid-column:auto;
+  min-width:0;
+  width:100%;
+}
+.sidebar .compact-control-row .angle-readouts{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:2px 4px;
+  min-width:0;
+  align-items:center;
+}
+.sidebar .compact-control-row .angle-readouts .value{
+  grid-column:1/-1;
+  font-size:20px;
+  line-height:25px;
+}
+.sidebar .compact-control-row .axis-angle{
+  font-size:10px;
+  white-space:nowrap;
+  min-width:0;
+  letter-spacing:-.25px;
+}
+.sidebar .compact-control-row .compact-buttons{max-width:none;width:100%}
+.sidebar .compact-control-row .distance-compact .compact-bounce-label{
+  gap:3px;font-size:11px;
+}
+.sidebar .compact-control-row .distance-compact .compact-bounce-label input[type=number]{
+  width:44px;flex-basis:44px;
+}
+</style></head><body><main class="layout"><section class="viewer" id="viewer"><canvas height="700" id="canvas" width="500"></canvas></section><div id="panelDivider" class="panel-divider" role="separator" aria-label="画像表示と操作パネルの幅を変更" aria-orientation="vertical" tabindex="0" title="左右にドラッグして幅を変更（ダブルクリックで初期値に戻す）"></div><aside class="sidebar"><div class="quick-actions"><button class="aim-top-button" data-mode="aim" id="aim">角度をドラッグ</button><button id="paste">クリップボード</button></div><div class="group compact-control-row"><div class="angle-compact"><div class="angle-readouts" aria-label="現在の角度とX軸・Y軸反転した角度"><span class="value" id="angleLabel">45.00°</span><span class="axis-angle">X軸 <b id="angleMirrorX">315.00°</b></span><span class="axis-angle">Y軸 <b id="angleMirrorY">135.00°</b></span></div><div class="compact-buttons"><button data-step="-0.05">−0.05°</button><button data-step="0.05">＋0.05°</button></div></div><div class="distance-compact"><div class="compact-bounce-label">移動距離 <input aria-label="本体の移動距離（縦壁何本分）" id="mainDistance" min="0.1" max="20" step="0.1" type="number" value="5.0"><span class="unit">本</span></div><input id="mainDistanceRange" type="range" min="0.1" max="20" step="0.1" value="5" aria-label="本体の移動距離をスライダーで設定"><div class="compact-buttons"><button id="mainDistanceMinus" aria-label="移動距離を0.1減らす">−0.1</button><button id="mainDistancePlus" aria-label="移動距離を0.1増やす">＋0.1</button></div></div></div><input accept="image/*" id="file" type="file" hidden/><div class="group" id="shapeGroup">
 <label>障害物（円・長方形）</label>
 <div class="shape-controls">
 <button type="button" data-mode="shape-select" id="shapeSelect">選択・移動</button>
 <button type="button" data-mode="shape-circle" id="shapeCircle">○ 円を追加</button>
 <button type="button" data-mode="shape-rect" id="shapeRect">▭ 長方形を追加</button>
 </div>
-<div class="shape-selection" id="shapeSelection">追加する形を選び、画像上でドラッグして配置</div>
+<div class="shape-selection" id="shapeSelection"></div>
 <div class="shape-dimensions">
 <label>横幅・直径 <strong id="shapeWidthLabel">20%</strong><div class="circle-size-step"><button type="button" id="circleSizeMinus" aria-label="円の直径を1%小さく">−1</button><input id="shapeWidth" type="range" min="2" max="100" step="1" value="20"><button type="button" id="circleSizePlus" aria-label="円の直径を1%大きく">＋1</button></div></label>
 <label>縦幅 <strong id="shapeHeightLabel">20%</strong><input id="shapeHeight" type="range" min="2" max="100" step="1" value="20"></label>
 </div>
-<div class="inline-label"><label for="circleShallowAngle">円の浅い角度での反転反射</label><strong id="circleShallowAngleLabel">10°</strong></div>
+<div class="inline-label"><label for="circleShallowAngle">円の反転角度</label><strong id="circleShallowAngleLabel">10°</strong></div>
 <input type="range" id="circleShallowAngle" min="0" max="45" step="1" value="10" aria-label="円への浅い入射角の閾値"/>
-<div class="hint">左右側ではほぼ縦方向、上下側ではほぼ横方向から接触したときに進行方向を180°反転します。0°で例外処理を無効化します。</div>
-<div class="hint">PC：障害物をクリックで選択後、Ctrl+Cでコピー、Ctrl+Vで同じ大きさのまま複製（少しずらして配置）。</div><div class="hint">PC：図形の上でホイール＝円直径／長方形の横幅。Shift＋ホイール＝縦幅、Ctrl＋ホイール＝縦横同時、Alt＋ホイール＝0.1%刻み。</div><div class="shape-delete"><button type="button" id="shapeDelete">選択中を削除</button><button type="button" id="shapeClear">障害物を全削除</button></div>
-<div class="hint">大きさはフィールドの幅・高さに対する割合。選択・移動モードで図形をドラッグできます。配置した壁の外にはみ出して配置できます。障害物に当たった軌道は接触面で反射します。<br>※スクリーンショットに写っている障害物は自動認識されません。円または長方形を重ねて配置してください。</div>
+
+<div class="shape-delete"><button type="button" id="shapeDelete">選択中を削除</button><button type="button" id="shapeClear">障害物を全削除</button></div>
+
 </div>
 <div class="group" id="layoutPresetGroup">
- <label>障害物の配置プリセット（端末共通）</label>
+ <label>配置プリセット</label>
  <div class="layout-presets">
   <input id="layoutPresetName" type="text" maxlength="60" placeholder="プリセット名" aria-label="プリセットの名前">
   <button id="layoutPresetSave" type="button" class="primary">名前を付けて保存</button>
@@ -352,19 +393,19 @@ button, input[type="button"], input[type="submit"], select {
   <button id="layoutPresetImport" type="button">JSONを読み込む</button>
   <input id="layoutPresetImportFile" type="file" accept=".json,application/json" style="display:none">
  </div>
- <div class="hint">円・長方形の障害物、内部反射線、ビジョンベースを、壁基準の相対座標で保存します。端末固有の壁座標・画像・発射地点・角度は変更しません。JSONファイルで別の端末へ受け渡せます。</div>
+ 
 </div>
-<div class="group"><div class="row obstacle-mode-row"><button data-mode="obstacle-horizontal" id="obstacleHorizontal">水平線を追加</button><button data-mode="obstacle-vertical" id="obstacleVertical">垂直線を追加</button></div><div class="inline-label"><label for="obstacleLength">線の長さ（壁の幅・高さに対する割合）</label><strong id="obstacleLengthLabel">20%</strong></div><input id="obstacleLength" max="100" min="1" step="1" type="range" value="20"/><div class="row"><button id="obstacleLengthMinus">−1%</button><input id="obstacleLengthInput" max="100" min="1" step="1" type="number" value="20"/><span>%</span><button id="obstacleLengthPlus">+1%</button></div><div class="row obstacle-delete-row"><button id="undoObstacle">最後の線を削除</button><button id="clearObstacles">内部反射線を全削除</button></div><div class="hint" id="obstacleCount">内部反射線：0本</div></div><div class="group" id="triggerGroup">
+<div class="group"><div class="row obstacle-mode-row"><button data-mode="obstacle-horizontal" id="obstacleHorizontal">水平線を追加</button><button data-mode="obstacle-vertical" id="obstacleVertical">垂直線を追加</button></div><div class="inline-label"><label for="obstacleLength">線の長さ</label><strong id="obstacleLengthLabel">20%</strong></div><input id="obstacleLength" max="100" min="1" step="1" type="range" value="20"/><div class="row"><button id="obstacleLengthMinus">−1%</button><input id="obstacleLengthInput" max="100" min="1" step="1" type="number" value="20"/><span>%</span><button id="obstacleLengthPlus">+1%</button></div><div class="row obstacle-delete-row"><button id="undoObstacle">最後の線を削除</button><button id="clearObstacles">内部反射線を全削除</button></div><div class="hint" id="obstacleCount">内部反射線：0本</div></div><div class="group" id="triggerGroup">
  <label>ギミック追加</label>
  <button type="button" id="addVisionBase" aria-expanded="false" aria-controls="visionBaseSettings">＋ ビジョンベースを追加</button>
  <div id="visionBaseSettings" hidden>
- <label class="checkbox"><input id="triggerEnabled" type="checkbox">ビジョンベースを有効にする（初回接触で発動）</label>
+ <label class="checkbox"><input id="triggerEnabled" type="checkbox">ビジョンベースを有効</label>
  <div class="trigger-actions"><button type="button" id="triggerAddCircle" data-mode="trigger-add">○ 円追加</button><button type="button" id="triggerMoveCircle" data-mode="trigger-circle">選択・移動</button><button type="button" id="triggerDeleteCircle">選択削除</button><button type="button" id="triggerClearCircles">全削除</button></div><div class="trigger-info" id="triggerCount">ビジョンベース：0個</div>
  <div class="trigger-size"><label for="triggerDiameter">選択した円の直径</label><input id="triggerDiameter" type="range" min="2" max="60" step="1" value="13"><strong id="triggerDiameterLabel">13%</strong></div><div class="trigger-size"><label for="visionDistance">移動距離</label><input id="visionDistance" type="range" min="0.1" max="20" step="0.1" value="4"><input id="visionDistanceInput" type="number" min="0.1" max="20" step="0.1" value="4.0" style="max-width:82px"><strong>本</strong></div>
  
  
  </div>
-</div><div aria-hidden="true" style="display:none"><button id="reset" type="button"></button><input checked="" id="showReverse" type="checkbox"/><input checked="" id="showBounds" type="checkbox"/></div><div class="group"><div class="row device-preset-row"><div class="device-presets"><button class="primary" id="presetIPhone16" type="button">iPhone 16</button><button class="primary" id="presetIPhoneSE2" type="button">iPhone SE2</button><button class="primary" id="presetIPad" type="button">iPad（未設定）</button></div></div><div class="row" style="margin:4px 0 10px"><button id="saveDeviceSettings" type="button">選択中の機種に現在の設定を保存</button></div><div class="source-size-controls"><span>発射地点の中心点</span><div class="source-size-step"><button id="sourceSizeMinus" type="button" aria-label="中心点のサイズを5%小さく">−</button><strong id="sourceSizeLabel">100%</strong><button id="sourceSizePlus" type="button" aria-label="中心点のサイズを5%大きく">＋</button></div></div><div class="source-size-controls ray-width-controls"><span>反射線の太さ</span><div class="source-size-step"><button id="rayWidthMinus" type="button" aria-label="反射線を5%細く">−</button><strong id="rayWidthLabel">100%</strong><button id="rayWidthPlus" type="button" aria-label="反射線を5%太く">＋</button></div></div><div class="ball-diameter-controls"><label class="checkbox" style="margin:0"><input id="showBallShape" type="checkbox">正円を表示</label><strong>直径15.0%</strong></div><label>壁の座標（画像全体に対する割合）</label><div class="coord-grid"><div class="coord-card"><strong>左上</strong><label>X（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallX1" data-dir="-1" aria-label="wallX1を0.01%減らす">−</button><input id="wallX1" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallX1" data-dir="1" aria-label="wallX1を0.01%増やす">＋</button></span></label><label>Y（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallY1" data-dir="-1" aria-label="wallY1を0.01%減らす">−</button><input id="wallY1" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallY1" data-dir="1" aria-label="wallY1を0.01%増やす">＋</button></span></label><small id="wallPx1">画像読み込み後にpx座標を表示</small></div><div class="coord-card"><strong>右下</strong><label>X（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallX2" data-dir="-1" aria-label="wallX2を0.01%減らす">−</button><input id="wallX2" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallX2" data-dir="1" aria-label="wallX2を0.01%増やす">＋</button></span></label><label>Y（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallY2" data-dir="-1" aria-label="wallY2を0.01%減らす">−</button><input id="wallY2" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallY2" data-dir="1" aria-label="wallY2を0.01%増やす">＋</button></span></label><small id="wallPx2">画像読み込み後にpx座標を表示</small></div></div><div class="row"><button id="saveWallCoords">壁の座標を保存</button><button id="copyWallCoords">座標をコピー</button></div><label class="checkbox"><input id="wallLock" type="checkbox"/>壁の座標を固定（画像上の誤操作を防止）</label><div class="hint">%座標は画像の大きさに依存しません。同じ画面構成のスクショで再利用できます。画面比率やゲームの表示領域が違う端末では座標を調整してください。</div></div><div class="group"><label>画像の表示</label><div class="row"><button id="saveInitialCenter">現在の表示中心を初期位置に保存</button><button id="centerOnWall">壁の中心に移動</button><button id="focusRightGame">右側ゲームへ移動</button></div><div class="hint">画像を貼り付けると、選択中の機種の壁座標に合わせてフィールド全体を自動表示します。「右側ゲームへ移動」は手動でも使えます。</div><div class="inline-label"><label for="zoomRange">表示倍率</label><strong id="zoomLabel">55%</strong></div><input id="zoomRange" max="200" min="1" step="1" type="range" value="55"/><div class="row"><button id="zoomMinus">−1%</button><input id="zoomInput" max="200" min="1" step="1" type="number" value="55"/><span>%</span><button id="zoomPlus">+1%</button><button id="zoomFit">画面に合わせる</button><button id="zoomReset">55%に戻す</button></div><label class="checkbox"><input id="zoomLock" type="checkbox"/>表示倍率を固定する</label><div class="hint">画像の縦横比は維持されます。2本指でピンチ拡大・縮小、2本指で画像を移動できます。倍率固定中は移動のみ可能です。</div></div><div class="group"><button class="primary" id="save">軌道付き画像を保存</button></div><div class="status" id="status">画像を読み込んでください。</div></aside></main><script>
+</div><div aria-hidden="true" style="display:none"><button id="reset" type="button"></button><input checked="" id="showReverse" type="checkbox"/><input checked="" id="showBounds" type="checkbox"/></div><div class="group"><div class="row device-preset-row"><div class="device-presets"><button class="primary" id="presetIPhone16" type="button">iPhone 16</button><button class="primary" id="presetIPhoneSE2" type="button">iPhone SE2</button><button class="primary" id="presetIPad" type="button">iPad（未設定）</button></div></div><div class="row" style="margin:4px 0 10px"><button id="saveDeviceSettings" type="button">機種設定を保存</button></div><div class="source-size-controls"><span>発射地点の中心点</span><div class="source-size-step"><button id="sourceSizeMinus" type="button" aria-label="中心点のサイズを5%小さく">−</button><strong id="sourceSizeLabel">100%</strong><button id="sourceSizePlus" type="button" aria-label="中心点のサイズを5%大きく">＋</button></div></div><div class="source-size-controls ray-width-controls"><span>反射線の太さ</span><div class="source-size-step"><button id="rayWidthMinus" type="button" aria-label="反射線を5%細く">−</button><strong id="rayWidthLabel">100%</strong><button id="rayWidthPlus" type="button" aria-label="反射線を5%太く">＋</button></div></div><div class="ball-diameter-controls"><label class="checkbox" style="margin:0"><input id="showBallShape" type="checkbox">正円を表示</label><strong>直径15.0%</strong></div><label>壁の座標</label><div class="coord-grid"><div class="coord-card"><strong>左上</strong><label>X（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallX1" data-dir="-1" aria-label="wallX1を0.01%減らす">−</button><input id="wallX1" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallX1" data-dir="1" aria-label="wallX1を0.01%増やす">＋</button></span></label><label>Y（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallY1" data-dir="-1" aria-label="wallY1を0.01%減らす">−</button><input id="wallY1" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallY1" data-dir="1" aria-label="wallY1を0.01%増やす">＋</button></span></label><small id="wallPx1"></small></div><div class="coord-card"><strong>右下</strong><label>X（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallX2" data-dir="-1" aria-label="wallX2を0.01%減らす">−</button><input id="wallX2" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallX2" data-dir="1" aria-label="wallX2を0.01%増やす">＋</button></span></label><label>Y（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallY2" data-dir="-1" aria-label="wallY2を0.01%減らす">−</button><input id="wallY2" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallY2" data-dir="1" aria-label="wallY2を0.01%増やす">＋</button></span></label><small id="wallPx2"></small></div></div><div class="row"><button id="saveWallCoords">壁の座標を保存</button><button id="copyWallCoords">座標をコピー</button></div><label class="checkbox"><input id="wallLock" type="checkbox"/>壁座標を固定</label></div><div class="group"><label>画像の表示</label><div class="row"><button id="saveInitialCenter">表示中心を保存</button><button id="centerOnWall">壁の中心に移動</button><button id="focusRightGame">右側ゲームへ移動</button></div><div class="inline-label"><label for="zoomRange">表示倍率</label><strong id="zoomLabel">55%</strong></div><input id="zoomRange" max="200" min="1" step="1" type="range" value="55"/><div class="row"><button id="zoomMinus">−1%</button><input id="zoomInput" max="200" min="1" step="1" type="number" value="55"/><span>%</span><button id="zoomPlus">+1%</button><button id="zoomFit">画面に合わせる</button><button id="zoomReset">55%に戻す</button></div><label class="checkbox"><input id="zoomLock" type="checkbox"/>表示倍率を固定する</label></div><div class="group"><button class="primary" id="save">軌道付き画像を保存</button></div><div class="status" id="status">画像を読み込んでください。</div></aside></main><script>
 (()=>{'use strict';const $=id=>document.getElementById(id),c=$('canvas'),ctx=c.getContext('2d'),viewer=$('viewer');
 
 // PC用レイアウト仕切り。スマホ・iPadでは表示しない。
