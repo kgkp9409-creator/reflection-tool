@@ -471,7 +471,16 @@ function paintShape(sh,selected=false,preview=false){
  ctx.beginPath();
  if(sh.type==='circle')ctx.arc(p.x,p.y,rx,0,Math.PI*2);
  else ctx.rect(p.x-rx,p.y-ry,rx*2,ry*2);
- ctx.fill();ctx.stroke();ctx.restore();
+ ctx.fill();ctx.stroke();
+ // 円形・長方形の障害物の正確な中心に、視認しやすい小さな白い点を重ねる。
+ // 選択中・配置プレビューでも同じ位置に表示する。
+ const markerRadius=Math.max(2,Math.min(4,c.width/350));
+ ctx.setLineDash([]);
+ ctx.beginPath();ctx.arc(p.x,p.y,markerRadius+1.1,0,Math.PI*2);
+ ctx.fillStyle='rgba(16,24,39,.92)';ctx.fill();
+ ctx.beginPath();ctx.arc(p.x,p.y,markerRadius,0,Math.PI*2);
+ ctx.fillStyle='#ffffff';ctx.fill();
+ ctx.restore();
 }
 function solidCollision(x,y,vx,vy){
  let best=null;
@@ -654,7 +663,9 @@ function fitFieldOnPaste(){
  if(wallW<1||wallH<1){centerView(wallCenter());return;}
  const availableW=Math.max(1,viewer.clientWidth-36);
  const availableH=Math.max(1,viewer.clientHeight-36);
- const fitPercent=Math.min(200,100*availableW/wallW,100*availableH/wallH)*0.80; // フィールド全体が収まる倍率の80%まで引いて余白を増やす
+ // iPadだけ少し大きく表示。両機種とも壁の中心に合わせる。
+ const pasteFitFactor=selectedDevice==='ipad'?0.88:0.80;
+ const fitPercent=Math.min(200,100*availableW/wallW,100*availableH/wallH)*pasteFitFactor;
  // 小数倍率にして切り上げによるフィールドのはみ出しを防ぐ。
  const fitted=Math.max(1,Math.floor(fitPercent*10)/10);
  setZoom(fitted);
