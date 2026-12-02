@@ -296,6 +296,10 @@ button, input[type="button"], input[type="submit"], select {
 /* 本体移動距離のスライダーを操作欄内に収める */
 .sidebar .distance-compact #mainDistanceRange{width:100%;min-width:0;box-sizing:border-box;margin:3px 0 2px;accent-color:#fbbf24;cursor:pointer;display:block}
 .sidebar .distance-compact{min-width:0}
+</style><style>
+.preset-stage-phase{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:5px 0}
+.preset-stage-phase label{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;font-size:11px!important;margin:0!important}
+.preset-stage-phase select{flex:1;min-width:0;max-width:90px;background:#111c2d;border:1px solid #64748b;color:white;border-radius:5px;padding:5px;font-size:12px}
 </style></head><body><main class="layout"><section class="viewer" id="viewer"><canvas height="700" id="canvas" width="500"></canvas></section><div id="panelDivider" class="panel-divider" role="separator" aria-label="画像表示と操作パネルの幅を変更" aria-orientation="vertical" tabindex="0" title="左右にドラッグして幅を変更（ダブルクリックで初期値に戻す）"></div><aside class="sidebar"><div class="quick-actions"><button class="aim-top-button" data-mode="aim" id="aim">角度をドラッグ</button><button id="paste">クリップボード</button></div><div class="group compact-control-row"><div class="angle-compact"><div class="angle-readouts" aria-label="現在の角度とX軸・Y軸反転した角度"><span class="value" id="angleLabel">45.00°</span><span class="axis-angle">X軸 <b id="angleMirrorX">315.00°</b></span><span class="axis-angle">Y軸 <b id="angleMirrorY">135.00°</b></span></div><div class="compact-buttons"><button data-step="-0.05">−0.05°</button><button data-step="0.05">＋0.05°</button></div></div><div class="distance-compact"><div class="compact-bounce-label">移動距離 <input aria-label="本体の移動距離（縦壁何本分）" id="mainDistance" min="0.1" max="20" step="0.1" type="number" value="5.0"><span class="unit">本</span></div><input id="mainDistanceRange" type="range" min="0.1" max="20" step="0.1" value="5" aria-label="本体の移動距離をスライダーで設定"><div class="compact-buttons"><button id="mainDistanceMinus" aria-label="移動距離を0.1減らす">−0.1</button><button id="mainDistancePlus" aria-label="移動距離を0.1増やす">＋0.1</button></div></div></div><div class="angle-presets" aria-label="保存角度"><button type="button" data-angle-preset="150.30" title="150.30°に設定">V <span>150.30°</span></button><button type="button" data-angle-preset="159.20" title="159.20°に設定">N <span>159.20°</span></button></div><div class="group"><label>スクリーンショット</label><input accept="image/*" id="file" type="file"/></div><div class="group"><div class="row obstacle-mode-row"><button data-mode="obstacle-horizontal" id="obstacleHorizontal">水平線を追加</button><button data-mode="obstacle-vertical" id="obstacleVertical">垂直線を追加</button></div><div class="inline-label"><label for="obstacleLength">線の長さ（壁の幅・高さに対する割合）</label><strong id="obstacleLengthLabel">20%</strong></div><input id="obstacleLength" max="100" min="1" step="1" type="range" value="20"/><div class="row"><button id="obstacleLengthMinus">−1%</button><input id="obstacleLengthInput" max="100" min="1" step="1" type="number" value="20"/><span>%</span><button id="obstacleLengthPlus">+1%</button></div><div class="row obstacle-delete-row"><button id="undoObstacle">最後の線を削除</button><button id="clearObstacles">内部反射線を全削除</button></div><div class="hint" id="obstacleCount">内部反射線：0本</div></div><div class="group" id="shapeGroup">
 <label>障害物（円・長方形）</label>
 <div class="shape-controls">
@@ -317,8 +321,19 @@ button, input[type="button"], input[type="submit"], select {
 <div class="group" id="layoutPresetGroup">
  <label>障害物の配置プリセット（端末共通）</label>
  <div class="layout-presets">
-  <input id="layoutPresetName" type="text" maxlength="60" placeholder="例：ステージ1" aria-label="プリセットの名前">
+  <input id="layoutPresetName" type="text" maxlength="60" placeholder="プリセット名" aria-label="プリセットの名前">
   <button id="layoutPresetSave" type="button" class="primary">名前を付けて保存</button>
+ </div>
+ <div class="preset-stage-phase">
+  <label for="layoutPresetStage">ステージ <select id="layoutPresetStage" aria-label="ステージ番号">
+   <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+   <option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option>
+  </select></label>
+  <label for="layoutPresetPhase">フェーズ <select id="layoutPresetPhase" aria-label="フェーズ番号">
+   <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+  </select></label>
+ </div>
+ <div class="layout-presets">
   <select id="layoutPresetList" aria-label="保存済みプリセット"><option value="">保存済みの配置を選択</option></select>
  </div>
  <div class="layout-preset-actions">
@@ -753,52 +768,6 @@ function drawBallSweep(x1,y1,x2,y2,r){
  }
  ctx.restore();
 }
-function draw(){const w=c.width,h=c.height;ctx.clearRect(0,0,w,h);if(img)ctx.drawImage(img,0,0,w,h);else{ctx.fillStyle='#263448';ctx.fillRect(0,0,w,h);ctx.fillStyle='#d5e0ee';ctx.font='22px sans-serif';ctx.fillText('画像を読み込んでください',25,50);return}const a=pos({x:Math.min(bounds.x1,bounds.x2),y:Math.min(bounds.y1,bounds.y2)}),b=pos({x:Math.max(bounds.x1,bounds.x2),y:Math.max(bounds.y1,bounds.y2)}),s=pos(source);if($('showBounds').checked){ctx.strokeStyle='#39a3ff';ctx.lineWidth=Math.max(2,w/500);ctx.setLineDash([Math.max(6,w/100),Math.max(4,w/150)]);ctx.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);ctx.setLineDash([]);dot(a.x,a.y,'#39a3ff',Math.max(5,w/180));dot(b.x,b.y,'#39a3ff',Math.max(5,w/180));
-// 四辺の中点に短い白色の目印を描画（反射判定には影響しない）。
-const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,mark=Math.max(5,w/100),mw=Math.max(2,w/400);
-for(const [x,y,dx,dy] of [[mx,a.y,0,mark],[mx,b.y,0,mark],[a.x,my,mark,0],[b.x,my,mark,0]]){
- line(x-dx,y-dy,x+dx,y+dy,'#162235',mw*2.5);
- line(x-dx,y-dy,x+dx,y+dy,'#ffffff',mw);
-}
-}
-const sourceMarkerRadius=Math.max(9,w/110)*sourceSizePercent/100;
-dot(s.x,s.y,'#30d99a',sourceMarkerRadius);
-const ballRadius=Math.max(1,(b.x-a.x)*ballDiameterPercent/200);if($('showBallShape').checked)drawBallOutline(s.x,s.y,ballRadius,'rgba(255,80,80,.95)');if(b.x-a.x<2||b.y-a.y<2)return;// 光線と外周4辺・内部線分のうち、最初に衝突する線を選ぶ。
-const walls=[[[a.x,a.y],[b.x,a.y]],[[b.x,a.y],[b.x,b.y]],[[b.x,b.y],[a.x,b.y]],[[a.x,b.y],[a.x,a.y]]];
-const segments=walls.concat(obstacles.map(seg=>seg.map(pos).map(q=>[q.x,q.y])));
-ctx.save();ctx.strokeStyle='#36f4ef';ctx.lineWidth=Math.max(3,w/180);for(const seg of obstacles){const p=pos(seg[0]),q=pos(seg[1]);line(p.x,p.y,q.x,q.y,'#36f4ef',Math.max(3,w/180))}if((mode==='obstacle-horizontal'||mode==='obstacle-vertical')&&obstacleHover){const [p0,p1]=makeObstacle(obstacleHover).map(pos);ctx.save();ctx.globalAlpha=.65;ctx.setLineDash([Math.max(6,w/120),Math.max(4,w/180)]);line(p0.x,p0.y,p1.x,p1.y,'#ffffff',Math.max(3,w/180));ctx.restore()}ctx.restore();
-for(let i=0;i<shapes.length;i++)paintShape(shapes[i],i===selectedShape,false);
-if(shapeDraft)paintShape(shapeDraft,false,true);
-if(visionDraft){
- const pp=pos(triggerImagePos(visionDraft.cx,visionDraft.cy));const ff=triggerFrame();
- ctx.save();ctx.beginPath();ctx.arc(pp.x,pp.y,ff.w*c.width*visionDraft.diameter/2,0,Math.PI*2);
- ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(2,w/420);ctx.setLineDash([8,5]);ctx.stroke();ctx.restore();
-}
-if(trigger.enabled){
- for(const base of visionPixelBases()){
-  ctx.save();ctx.beginPath();ctx.arc(base.p.x,base.p.y,base.r,0,Math.PI*2);
-  ctx.fillStyle='rgba(183,108,255,.12)';ctx.fill();
-  ctx.strokeStyle=base.index===selectedVisionBase?'#facc15':'#cc93ff';
-  ctx.lineWidth=Math.max(2,w/420);ctx.setLineDash([Math.max(6,w/140),Math.max(4,w/240)]);ctx.stroke();ctx.setLineDash([]);
-  dot(base.p.x,base.p.y,'#a855f7',Math.max(5,w/240));ctx.restore();
- }
-}
-const rad=angle*Math.PI/180;let extraShots=null;
-ctx.lineWidth=Math.max(2,w/250);ctx.lineJoin='round';
-function drawFirstBounceExtension(hitX,hitY,dirX,dirY){
- const times=[];
- if(dirX>1e-10)times.push((w-hitX)/dirX);
- if(dirX<-1e-10)times.push((0-hitX)/dirX);
- if(dirY>1e-10)times.push((h-hitY)/dirY);
- if(dirY<-1e-10)times.push((0-hitY)/dirY);
- const tEnd=Math.min(...times.filter(t=>t>1e-5));
- if(Number.isFinite(tEnd)){
-  ctx.save();
-  ctx.globalAlpha=.38;
-  line(hitX,hitY,hitX+dirX*tEnd,hitY+dirY*tEnd,'#fff7a8',Math.max(2,w/320)*rayWidthPercent/100);
-  ctx.restore();
- }
-}
 const MAIN_DISTANCE_KEY='reflection-main-distance-v1';
 let mainDistance=5.0;
 try{const stored=localStorage.getItem(MAIN_DISTANCE_KEY);if(stored!==null){const n=Number(stored);if(Number.isFinite(n)&&n>=.1)mainDistance=Math.round(clamp(n,.1,20)*10)/10;}}catch(e){}
@@ -838,106 +807,161 @@ $('mainDistanceRange').addEventListener('input',e=>setMainDistance(e.target.valu
 $('mainDistanceRange').addEventListener('change',e=>setMainDistance(e.target.value,true));
 $('mainDistanceMinus').onclick=()=>setMainDistance(mainDistance-.1,true);
 $('mainDistancePlus').onclick=()=>setMainDistance(mainDistance+.1,true);
-function traceRay(startX,startY,startVx,startVy,secondary=false){
-let x=clamp(startX,a.x,b.x),y=clamp(startY,a.y,b.y),vx=startVx,vy=startVy;
-// ビジョンの移動距離は、縦の壁の長さを1.0とする反射区間の経路長合計。
-const maxDistance=(secondary?trigger.visionDistance:mainDistance)*(b.y-a.y);
-let travelled=0;
-for(let i=0;i<1000;i++){
- let best=null;
- for(let j=0;j<segments.length;j++){
-  const [[px,py],[qx,qy]]=segments[j],sx=qx-px,sy=qy-py;
-  const den=vx*sy-vy*sx;if(Math.abs(den)<1e-9)continue;
-  const ax=px-x,ay=py-y;
-  const t=(ax*sy-ay*sx)/den,u=(ax*vy-ay*vx)/den;
-  if(t>1e-5&&u>=-1e-7&&u<=1+1e-7&&(!best||t<best.t))best={t,j,sx,sy};
+
+// 反射計算の結果を、距離スライダーの操作とは独立して保存する。
+let trajectoryCache=null;
+function draw(){const w=c.width,h=c.height;ctx.clearRect(0,0,w,h);if(img)ctx.drawImage(img,0,0,w,h);else{ctx.fillStyle='#263448';ctx.fillRect(0,0,w,h);ctx.fillStyle='#d5e0ee';ctx.font='22px sans-serif';ctx.fillText('画像を読み込んでください',25,50);return}const a=pos({x:Math.min(bounds.x1,bounds.x2),y:Math.min(bounds.y1,bounds.y2)}),b=pos({x:Math.max(bounds.x1,bounds.x2),y:Math.max(bounds.y1,bounds.y2)}),s=pos(source);if($('showBounds').checked){ctx.strokeStyle='#39a3ff';ctx.lineWidth=Math.max(2,w/500);ctx.setLineDash([Math.max(6,w/100),Math.max(4,w/150)]);ctx.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);ctx.setLineDash([]);dot(a.x,a.y,'#39a3ff',Math.max(5,w/180));dot(b.x,b.y,'#39a3ff',Math.max(5,w/180));
+// 四辺の中点に短い白色の目印を描画（反射判定には影響しない）。
+const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,mark=Math.max(5,w/100),mw=Math.max(2,w/400);
+for(const [x,y,dx,dy] of [[mx,a.y,0,mark],[mx,b.y,0,mark],[a.x,my,mark,0],[b.x,my,mark,0]]){
+ line(x-dx,y-dy,x+dx,y+dy,'#162235',mw*2.5);
+ line(x-dx,y-dy,x+dx,y+dy,'#ffffff',mw);
+}
+}
+const sourceMarkerRadius=Math.max(9,w/110)*sourceSizePercent/100;
+dot(s.x,s.y,'#30d99a',sourceMarkerRadius);
+const ballRadius=Math.max(1,(b.x-a.x)*ballDiameterPercent/200);if($('showBallShape').checked)drawBallOutline(s.x,s.y,ballRadius,'rgba(255,80,80,.95)');if(b.x-a.x<2||b.y-a.y<2)return;// 光線と外周4辺・内部線分のうち、最初に衝突する線を選ぶ。
+const walls=[[[a.x,a.y],[b.x,a.y]],[[b.x,a.y],[b.x,b.y]],[[b.x,b.y],[a.x,b.y]],[[a.x,b.y],[a.x,a.y]]];
+const segments=walls.concat(obstacles.map(seg=>seg.map(pos).map(q=>[q.x,q.y])));
+ctx.save();ctx.strokeStyle='#36f4ef';ctx.lineWidth=Math.max(3,w/180);for(const seg of obstacles){const p=pos(seg[0]),q=pos(seg[1]);line(p.x,p.y,q.x,q.y,'#36f4ef',Math.max(3,w/180))}if((mode==='obstacle-horizontal'||mode==='obstacle-vertical')&&obstacleHover){const [p0,p1]=makeObstacle(obstacleHover).map(pos);ctx.save();ctx.globalAlpha=.65;ctx.setLineDash([Math.max(6,w/120),Math.max(4,w/180)]);line(p0.x,p0.y,p1.x,p1.y,'#ffffff',Math.max(3,w/180));ctx.restore()}ctx.restore();
+for(let i=0;i<shapes.length;i++)paintShape(shapes[i],i===selectedShape,false);
+if(shapeDraft)paintShape(shapeDraft,false,true);
+if(visionDraft){
+ const pp=pos(triggerImagePos(visionDraft.cx,visionDraft.cy));const ff=triggerFrame();
+ ctx.save();ctx.beginPath();ctx.arc(pp.x,pp.y,ff.w*c.width*visionDraft.diameter/2,0,Math.PI*2);
+ ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(2,w/420);ctx.setLineDash([8,5]);ctx.stroke();ctx.restore();
+}
+if(trigger.enabled){
+ for(const base of visionPixelBases()){
+  ctx.save();ctx.beginPath();ctx.arc(base.p.x,base.p.y,base.r,0,Math.PI*2);
+  ctx.fillStyle='rgba(183,108,255,.12)';ctx.fill();
+  ctx.strokeStyle=base.index===selectedVisionBase?'#facc15':'#cc93ff';
+  ctx.lineWidth=Math.max(2,w/420);ctx.setLineDash([Math.max(6,w/140),Math.max(4,w/240)]);ctx.stroke();ctx.setLineDash([]);
+  dot(base.p.x,base.p.y,'#a855f7',Math.max(5,w/240));ctx.restore();
  }
- const solid=solidCollision(x,y,vx,vy);
- const blocked=solid&&(!best||solid.t<best.t);
- if(blocked)best={t:solid.t,j:-1,nx:solid.nx,ny:solid.ny,reverseOnShallow:solid.reverseOnShallow,contactX:solid.contactX,contactY:solid.contactY,isCircle:solid.isCircle,sideSector:solid.sideSector};
- const remaining=maxDistance-travelled;
- if(remaining<=1e-6)break;
- // 本体・ビジョンともに移動距離が最優先。途中で距離が尽きる場合はその位置で終了。
- if(!best||best.t>=remaining){
-  const color=secondary?'#9142d6':`rgb(226,${Math.round(176*Math.min(1,travelled/maxDistance))},5)`;
-  const endX=x+vx*remaining,endY=y+vy*remaining;
-  if(!secondary&&trigger.enabled&&extraShots===null&&trigger.bases.length>=2){
-   const bases=visionPixelBases();let firstHit=null;
-   for(const base of bases){
-    const t=firstCircleContact(x,y,vx,vy,remaining,base.p.x,base.p.y,base.r);
-    if(t!==null&&(!firstHit||t<firstHit.t))firstHit={t,index:base.index};
+}
+const rad=angle*Math.PI/180;
+ctx.lineWidth=Math.max(2,w/250);ctx.lineJoin='round';
+function drawFirstBounceExtension(hitX,hitY,dirX,dirY){
+ const times=[];
+ if(dirX>1e-10)times.push((w-hitX)/dirX);
+ if(dirX<-1e-10)times.push((0-hitX)/dirX);
+ if(dirY>1e-10)times.push((h-hitY)/dirY);
+ if(dirY<-1e-10)times.push((0-hitY)/dirY);
+ const tEnd=Math.min(...times.filter(t=>t>1e-5));
+ if(Number.isFinite(tEnd)){
+  ctx.save();ctx.globalAlpha=.38;
+  line(hitX,hitY,hitX+dirX*tEnd,hitY+dirY*tEnd,'#fff7a8',Math.max(2,w/320)*rayWidthPercent/100);
+  ctx.restore();
+ }
+}
+// 距離をキャッシュキーに含めないことで、スライダー移動中の再計算を防ぐ。
+// 壁・円・長方形・内部線・角度・ビジョンベースなどが変化したときだけ再計算する。
+const pathKey=JSON.stringify([w,h,bounds,source,angle,shapes,obstacles,shallowAngle,
+ trigger.enabled,trigger.bases,trigger.visionDistance]);
+if(!trajectoryCache||trajectoryCache.key!==pathKey){
+ const MAX_MAIN_DISTANCE=20*(b.y-a.y);
+ const maxIterations=1200; // 予期しない反射ループでも描画を固めない安全上限
+ const pixelBases=trigger.enabled&&trigger.bases.length>=2?visionPixelBases():[];
+ function calculateRay(startX,startY,startVx,startVy,maxDistance,detectVision){
+  let x=clamp(startX,a.x,b.x),y=clamp(startY,a.y,b.y),vx=startVx,vy=startVy,travelled=0;
+  const parts=[];
+  let activation=null;
+  for(let i=0;i<maxIterations && travelled<maxDistance-1e-6;i++){
+   let best=null;
+   for(let j=0;j<segments.length;j++){
+    const [[px,py],[qx,qy]]=segments[j],sx=qx-px,sy=qy-py;
+    const den=vx*sy-vy*sx;if(Math.abs(den)<1e-9)continue;
+    const ax=px-x,ay=py-y;
+    const t=(ax*sy-ay*sx)/den,u=(ax*vy-ay*vx)/den;
+    if(t>1e-5&&u>=-1e-7&&u<=1+1e-7&&(!best||t<best.t))best={t,j,sx,sy};
    }
-   if(firstHit)extraShots=bases.filter(base=>base.index!==firstHit.index).map(base=>({
-    x:base.p.x,y:base.p.y,vx,vy,hitX:x+vx*firstHit.t,hitY:y+vy*firstHit.t
-   }));
+   const solid=solidCollision(x,y,vx,vy);
+   const blocked=!!(solid&&(!best||solid.t<best.t));
+   if(blocked)best={t:solid.t,j:-1,nx:solid.nx,ny:solid.ny,
+    reverseOnShallow:solid.reverseOnShallow,contactX:solid.contactX,
+    contactY:solid.contactY,isCircle:solid.isCircle,sideSector:solid.sideSector};
+   const remaining=maxDistance-travelled;
+   const distance=best?Math.min(best.t,remaining):remaining;
+   if(!Number.isFinite(distance)||distance<=1e-7)break;
+   // ギミックの判定はメインの移動距離を20本分まで追跡した中で一度だけ行う。
+   if(detectVision&&!activation&&pixelBases.length>=2){
+    for(const base of pixelBases){
+     const t=firstCircleContact(x,y,vx,vy,distance,base.p.x,base.p.y,base.r);
+     if(t!==null&&(!activation||travelled+t<activation.at)){
+      activation={at:travelled+t,index:base.index,vx,vy,
+       hitX:x+vx*t,hitY:y+vy*t};
+     }
+    }
+   }
+   parts.push({x,y,vx,vy,start:travelled,length:distance,
+    firstWall:i===0&&best&&best.j>=0&&best.j<4&&best.t<=remaining});
+   travelled+=distance;
+   if(!best||distance<best.t-1e-7)break;
+   x+=vx*distance;y+=vy*distance;
+   const incomingVx=vx,incomingVy=vy;
+   let nxWall,nyWall;
+   if(blocked){nxWall=best.nx;nyWall=best.ny;}
+   else{const norm=Math.hypot(best.sx,best.sy);nxWall=-best.sy/norm;nyWall=best.sx/norm;}
+   const dotprod=vx*nxWall+vy*nyWall;
+   vx-=2*dotprod*nxWall;vy-=2*dotprod*nyWall;
+   if(blocked&&best.isCircle){
+    const defaultVx=best.sideSector?-incomingVx:incomingVx;
+    const defaultVy=best.sideSector?incomingVy:-incomingVy;
+    const altVx=best.sideSector?incomingVx:-incomingVx;
+    const altVy=best.sideSector?-incomingVy:incomingVy;
+    const defaultOut=best.contactX*defaultVx+best.contactY*defaultVy;
+    const altOut=best.contactX*altVx+best.contactY*altVy;
+    if(best.reverseOnShallow){
+     if(altOut>1e-9){vx=altVx;vy=altVy;}
+     else {vx=defaultVx;vy=defaultVy;}
+    }else{
+     if(defaultOut>1e-9){vx=defaultVx;vy=defaultVy;}
+     else {vx=altVx;vy=altVy;}
+    }
+   }
+   const shift=Math.max(0.001,Math.min(w,h)*0.000001);
+   x+=vx*shift;y+=vy*shift;
   }
-  if($('showBallShape').checked&&!secondary)drawBallSweep(x,y,endX,endY,ballRadius);
-  line(x,y,endX,endY,color,(secondary?Math.max(4,w/135):Math.max(2,w/250))*rayWidthPercent/100);
-  if($('showBallShape').checked&&!secondary)drawBallOutline(endX,endY,ballRadius);
-  break;
+  return {parts,activation};
  }
- if(!best)break;
- // 本体が最初に触れたビジョンベースを起点として、その他すべてから1回だけ発射。
- // 接触時の進行ベクトルを引き継ぐ。ビジョンからは再発動させない。
- if(!secondary&&trigger.enabled&&extraShots===null&&trigger.bases.length>=2){
-  let firstHit=null;
-  const bases=visionPixelBases();
-  for(const base of bases){
-   const t=firstCircleContact(x,y,vx,vy,best.t,base.p.x,base.p.y,base.r);
-   if(t!==null&&(!firstHit||t<firstHit.t))firstHit={t,index:base.index};
-  }
-  if(firstHit){
-   extraShots=bases.filter(base=>base.index!==firstHit.index).map(base=>({
-    x:base.p.x,y:base.p.y,vx,vy,
-    hitX:x+vx*firstHit.t,hitY:y+vy*firstHit.t
-   }));
+ const main=calculateRay(s.x,s.y,Math.cos(rad),-Math.sin(rad),MAX_MAIN_DISTANCE,true);
+ const visions=[];
+ if(main.activation){
+  for(const base of pixelBases){
+   if(base.index===main.activation.index)continue;
+   const path=calculateRay(base.p.x,base.p.y,main.activation.vx,main.activation.vy,
+     trigger.visionDistance*(b.y-a.y),false);
+   visions.push({x:base.p.x,y:base.p.y,parts:path.parts});
   }
  }
- const nx=x+vx*best.t,ny=y+vy*best.t;
- const green=Math.round(176*Math.min(1,travelled/maxDistance));
- if($('showBallShape').checked&&!secondary)drawBallSweep(x,y,nx,ny,ballRadius);
- line(x,y,nx,ny,secondary?'#9142d6':`rgb(226,${green},5)`,(secondary?Math.max(4,w/135):Math.max(2,w/250))*rayWidthPercent/100);
- if($('showBallShape').checked&&!secondary)drawBallOutline(nx,ny,ballRadius);
- if(!secondary&&i===0&&best.j>=0&&best.j<4)drawFirstBounceExtension(nx,ny,vx,vy);
- travelled+=best.t;
- x=nx;y=ny;
- const incomingVx=vx,incomingVy=vy;
- // For solid obstacles use their contact normal; for lines use their tangent.
- let nxWall,nyWall;
- if(blocked){nxWall=best.nx;nyWall=best.ny}
- else{const norm=Math.hypot(best.sx,best.sy);nxWall=-best.sy/norm;nyWall=best.sx/norm;}
- // 通常：4分割の水平/垂直鏡面反射。
- const dotprod=vx*nxWall+vy*nyWall;
- vx-=2*dotprod*nxWall;vy-=2*dotprod*nyWall;
- if(blocked&&best.isCircle){
-  // 円障害物は必ず1回だけ、水平線または垂直線に対する線対称で反射させる。
-  // 通常は接触領域に対応する反射、浅い角度ではその反対の反射を候補にする。
-  const defaultVx = best.sideSector ? -incomingVx : incomingVx;
-  const defaultVy = best.sideSector ? incomingVy : -incomingVy;
-  const altVx = best.sideSector ? incomingVx : -incomingVx;
-  const altVy = best.sideSector ? -incomingVy : incomingVy;
-  const defaultOut = best.contactX*defaultVx + best.contactY*defaultVy;
-  const altOut = best.contactX*altVx + best.contactY*altVy;
-  if(best.reverseOnShallow){
-   if(altOut>1e-9){vx=altVx;vy=altVy;}
-   else {vx=defaultVx;vy=defaultVy;}
-  }else{
-   if(defaultOut>1e-9){vx=defaultVx;vy=defaultVy;}
-   else {vx=altVx;vy=altVy;}
-  }
- }
- // 微小移動は画像サイズに比例させ、境界での再衝突を防ぐ。
- const shift=Math.max(0.001,Math.min(w,h)*0.000001);
- x+=vx*shift;y+=vy*shift;
+ trajectoryCache={key:pathKey,main:main.parts,activation:main.activation,visions};
 }
+function paintCachedPath(parts,maximum,secondary){
+ for(const seg of parts){
+  if(seg.start>=maximum-1e-6)break;
+  const available=Math.min(seg.length,maximum-seg.start);
+  if(available<=0)break;
+  const endX=seg.x+seg.vx*available,endY=seg.y+seg.vy*available;
+  const green=Math.round(176*Math.min(1,seg.start/Math.max(maximum,.001)));
+  const color=secondary?'#9142d6':`rgb(226,${green},5)`;
+  if(!secondary&&$('showBallShape').checked)drawBallSweep(seg.x,seg.y,endX,endY,ballRadius);
+  line(seg.x,seg.y,endX,endY,color,
+    (secondary?Math.max(4,w/135):Math.max(2,w/250))*rayWidthPercent/100);
+  if(!secondary&&$('showBallShape').checked)drawBallOutline(endX,endY,ballRadius);
+  if(!secondary&&seg.firstWall&&available>=seg.length-1e-6)
+   drawFirstBounceExtension(endX,endY,seg.vx,seg.vy);
+  if(available<seg.length-1e-6)break;
+ }
 }
-traceRay(s.x,s.y,Math.cos(rad),-Math.sin(rad));
-if(extraShots&&extraShots.length){
- // 最初に触れた円の接触点と、他の円から発射されたビジョンを表示。
- ctx.save();dot(extraShots[0].hitX,extraShots[0].hitY,'#e9b9ff',Math.max(3,w/350));ctx.restore();
- for(const shot of extraShots){
+const visibleMainDistance=mainDistance*(b.y-a.y);
+paintCachedPath(trajectoryCache.main,visibleMainDistance,false);
+if(trajectoryCache.activation&&trajectoryCache.activation.at<=visibleMainDistance+1e-6){
+ const activation=trajectoryCache.activation;
+ ctx.save();dot(activation.hitX,activation.hitY,'#e9b9ff',Math.max(3,w/350));ctx.restore();
+ for(const shot of trajectoryCache.visions){
   ctx.save();dot(shot.x,shot.y,'#9142d6',Math.max(8,w/140));ctx.restore();
-  traceRay(shot.x,shot.y,shot.vx,shot.vy,true);
+  paintCachedPath(shot.parts,trigger.visionDistance*(b.y-a.y),true);
  }
 }
 
@@ -1257,10 +1281,10 @@ function wallFrame(){
 }
 function relativePoint(p,f){return {x:(p.x-f.left)/f.width,y:(p.y-f.top)/f.height};}
 function imagePoint(p,f){return {x:f.left+p.x*f.width,y:f.top+p.y*f.height};}
-function currentLayout(name){
+function currentLayout(name,stage=1,phase=1){
  const f=wallFrame();
  return {
-  format:'reflection-wall-relative-layout',version:1,name,
+  format:'reflection-wall-relative-layout',version:1,name,stage,phase,
   savedAt:new Date().toISOString(),
   shapes:shapes.map(sh=>({...relativePoint(sh,f),type:sh.type,w:sh.w,h:sh.h})),
   lines:obstacles.map(seg=>seg.map(p=>relativePoint(p,f))),
@@ -1307,20 +1331,48 @@ function validatedLayout(data){
    visionDistance:vb.visionDistance??4,
    visionDistanceUnit:vb.visionDistance==null||vb.visionDistanceUnit==='wallHeight'?'wallHeight':'wallWidth'};
  }
- return {name:String(data.name||'読込配置').trim().slice(0,60)||'読込配置',shapes:cleanShapes,lines:cleanLines,visionBase:cleanVisionBase};
+ const stage=data.stage===undefined?1:Number(data.stage);
+ const phase=data.phase===undefined?1:Number(data.phase);
+ if(!Number.isInteger(stage)||stage<1||stage>8||!Number.isInteger(phase)||phase<1||phase>3)
+  throw Error('ステージは1～8、フェーズは1～3で指定してください。');
+ return {name:String(data.name||'読込配置').trim().slice(0,60)||'読込配置',stage,phase,shapes:cleanShapes,lines:cleanLines,visionBase:cleanVisionBase};
 }
 function storeLayouts(){
  try{localStorage.setItem(LAYOUT_PRESETS_KEY,JSON.stringify(layoutPresets));return true}
  catch(e){status('プリセットを保存できませんでした。ブラウザの空き容量・保存設定をご確認ください。');return false}
 }
+function getPresetStagePhase(){
+ return {stage:Number($('layoutPresetStage').value),phase:Number($('layoutPresetPhase').value)};
+}
+function selectPresetStagePhase(stage=1,phase=1){
+ $('layoutPresetStage').value=String(stage);$('layoutPresetPhase').value=String(phase);
+}
+function presetStorageKey(name,stage,phase){
+ return 'stage:'+stage+':phase:'+phase+':'+name;
+}
 function refreshLayoutPresetList(selected=''){
  const sel=$('layoutPresetList');sel.replaceChildren();
  const hint=document.createElement('option');hint.value='';hint.textContent='保存済みの配置を選択';sel.appendChild(hint);
- Object.keys(layoutPresets).sort((a,b)=>a.localeCompare(b,'ja')).forEach(name=>{
-  const opt=document.createElement('option');opt.value=name;opt.textContent=name;sel.appendChild(opt);
+ Object.keys(layoutPresets).sort((a,b)=>{
+  const pa=layoutPresets[a]||{},pb=layoutPresets[b]||{};
+  return (pa.stage??1)-(pb.stage??1)||(pa.phase??1)-(pb.phase??1)||
+   String(pa.name||a).localeCompare(String(pb.name||b),'ja');
+ }).forEach(key=>{
+  const item=layoutPresets[key]||{};
+  const stage=Number(item.stage)||1,phase=Number(item.phase)||1;
+  const opt=document.createElement('option');opt.value=key;
+  opt.textContent='ステージ'+stage+'・フェーズ'+phase+'｜'+String(item.name||key);
+  sel.appendChild(opt);
  });
- sel.value=selected in layoutPresets?selected:'';
+ sel.value=Object.prototype.hasOwnProperty.call(layoutPresets,selected)?selected:'';
 }
+$('layoutPresetList').addEventListener('change',()=>{
+ const key=$('layoutPresetList').value;
+ if(!key||!layoutPresets[key])return;
+ const item=layoutPresets[key];
+ $('layoutPresetName').value=item.name||key;
+ selectPresetStagePhase(item.stage??1,item.phase??1);
+});
 function applyLayout(data){
  const v=validatedLayout(data),f=wallFrame();
  // 壁外にはみ出る相対座標も切り捨てずに復元する。
@@ -1340,18 +1392,20 @@ function applyLayout(data){
 $('layoutPresetSave').onclick=()=>{
  const name=$('layoutPresetName').value.trim();
  if(!name){status('保存する配置の名前を入力してください。');return}
- if(Object.prototype.hasOwnProperty.call(layoutPresets,name)&&!confirm('「'+name+'」を上書き保存しますか？'))return;
+ const {stage,phase}=getPresetStagePhase();
+ const key=presetStorageKey(name,stage,phase);
+ if(Object.prototype.hasOwnProperty.call(layoutPresets,key)&&!confirm('ステージ'+stage+'・フェーズ'+phase+'「'+name+'」を上書き保存しますか？'))return;
  try{
-  const layout=currentLayout(name);
-  layoutPresets[name]=layout;
-  if(storeLayouts()){refreshLayoutPresetList(name);status('「'+name+'」を保存しました（円・長方形 '+layout.shapes.length+'個、内部反射線 '+layout.lines.length+'本）。')}
+  const layout=currentLayout(name,stage,phase);
+  layoutPresets[key]=layout;
+  if(storeLayouts()){refreshLayoutPresetList(key);status('ステージ'+stage+'・フェーズ'+phase+'「'+name+'」を保存しました（障害物 '+layout.shapes.length+'個）。')}
  }catch(e){status(e.message)}
 };
 $('layoutPresetLoad').onclick=()=>{
  const name=$('layoutPresetList').value;
  if(!name||!layoutPresets[name]){status('読み込むプリセットを選択してください。');return}
  if(!confirm('現在の障害物配置を「'+name+'」に置き換えますか？'))return;
- try{applyLayout(layoutPresets[name]);$('layoutPresetName').value=name;status('「'+name+'」を読み込みました。端末の壁座標は維持しています。')}
+ try{const parsed=validatedLayout(layoutPresets[name]);applyLayout(layoutPresets[name]);$('layoutPresetName').value=parsed.name;selectPresetStagePhase(parsed.stage,parsed.phase);status('ステージ'+parsed.stage+'・フェーズ'+parsed.phase+'「'+parsed.name+'」を読み込みました。端末の壁座標は維持しています。')}
  catch(e){status('読み込みできません：'+e.message)}
 };
 $('layoutPresetDelete').onclick=()=>{
@@ -1365,7 +1419,7 @@ $('layoutPresetExport').onclick=()=>{
   // 保存名を選んでいる場合はそのプリセットを書き出す。未選択なら現在の配置。
   const selected=$('layoutPresetList').value;
   const name=$('layoutPresetName').value.trim()||'現在の配置';
-  const data=selected&&layoutPresets[selected]?layoutPresets[selected]:currentLayout(name);
+  const data=selected&&layoutPresets[selected]?layoutPresets[selected]:currentLayout(name,...Object.values(getPresetStagePhase()));
   validatedLayout(data);
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob),link=document.createElement('a');
@@ -1383,18 +1437,19 @@ $('layoutPresetImportFile').addEventListener('change',async e=>{
   const raw=JSON.parse(await file.text());
   const v=validatedLayout(raw);
   let name=v.name;
-  if(Object.prototype.hasOwnProperty.call(layoutPresets,name)){
-   const suffix='（取込）';
-   let i=1;while(Object.prototype.hasOwnProperty.call(layoutPresets,name+suffix+(i>1?i:'')))i++;
-   name=name+suffix+(i>1?i:'');
+  let key=presetStorageKey(name,v.stage,v.phase);
+  if(Object.prototype.hasOwnProperty.call(layoutPresets,key)){
+   const baseName=name;let i=1;
+   do {name=baseName+'（取込'+i+'）';key=presetStorageKey(name,v.stage,v.phase);i++}
+   while(Object.prototype.hasOwnProperty.call(layoutPresets,key));
   }
-  const imported={format:'reflection-wall-relative-layout',version:1,name,
+  const imported={format:'reflection-wall-relative-layout',version:1,name,stage:v.stage,phase:v.phase,
    savedAt:new Date().toISOString(),shapes:v.shapes,lines:v.lines,visionBase:v.visionBase};
   if(!confirm('「'+name+'」を保存して現在の配置にも読み込みますか？'))return;
-  layoutPresets[name]=imported;
+  layoutPresets[key]=imported;
   if(!storeLayouts())return;
   applyLayout(imported);
-  refreshLayoutPresetList(name);$('layoutPresetName').value=name;
+  refreshLayoutPresetList(key);$('layoutPresetName').value=name;selectPresetStagePhase(v.stage,v.phase);
   status('JSONから「'+name+'」を読み込みました。壁座標はこの端末のままです。');
  }catch(err){status('JSON読込エラー：'+err.message)}
  finally{e.target.value=''}
@@ -1425,7 +1480,7 @@ $('layoutShareUrl').onclick=async()=>{
   }
   const selected=$('layoutPresetList').value;
   const name=$('layoutPresetName').value.trim()||'共有配置';
-  const data=(selected&&layoutPresets[selected])?layoutPresets[selected]:currentLayout(name);
+  const data=(selected&&layoutPresets[selected])?layoutPresets[selected]:currentLayout(name,...Object.values(getPresetStagePhase()));
   validatedLayout(data);
   const url=new URL(location.href);
   url.hash='layout='+encodeLayoutUrlData(data);
@@ -1454,7 +1509,7 @@ function importLayoutFromUrl(){
   const parsed=validatedLayout(data);
   if(!confirm('共有URLの「'+parsed.name+'」を読み込みますか？\n現在の障害物・ビジョンベース配置は置き換わります。壁座標・倍率・発射地点は保持されます。'))return;
   applyLayout(data);
-  $('layoutPresetName').value=parsed.name;
+  $('layoutPresetName').value=parsed.name;selectPresetStagePhase(parsed.stage,parsed.phase);
   status('共有URLから「'+parsed.name+'」を読み込みました。壁座標はこの端末のままです。');
  }catch(e){status('共有URLの読み込みに失敗しました：'+e.message)}
 }
