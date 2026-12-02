@@ -218,7 +218,85 @@ button, input[type="button"], input[type="submit"], select {
  .compact-control-row,.sidebar > .compact-control-row{grid-template-columns:1fr}
  .compact-control-row .angle-compact,.compact-control-row .distance-compact{grid-column:1}
 }
-</style></head><body><main class="layout"><section class="viewer" id="viewer"><canvas height="700" id="canvas" width="500"></canvas></section><div id="panelDivider" class="panel-divider" role="separator" aria-label="画像表示と操作パネルの幅を変更" aria-orientation="vertical" tabindex="0" title="左右にドラッグして幅を変更（ダブルクリックで初期値に戻す）"></div><aside class="sidebar"><div class="quick-actions"><button class="aim-top-button" data-mode="aim" id="aim">角度をドラッグ</button><button id="paste">クリップボード</button></div><div class="group compact-control-row"><div class="angle-compact"><div class="angle-readouts" aria-label="現在の角度とX軸・Y軸反転した角度"><span class="value" id="angleLabel">45.00°</span><span class="axis-angle">X軸 <b id="angleMirrorX">315.00°</b></span><span class="axis-angle">Y軸 <b id="angleMirrorY">135.00°</b></span></div><div class="compact-buttons"><button data-step="-0.05">−0.05°</button><button data-step="0.05">＋0.05°</button></div></div><div class="distance-compact"><div class="compact-bounce-label">移動距離 <input aria-label="本体の移動距離（縦壁何本分）" id="mainDistance" min="0.1" max="100" step="0.1" type="number" value="5.0"><span class="unit">本</span></div><div class="compact-buttons"><button id="mainDistanceMinus" aria-label="移動距離を0.1減らす">−0.1</button><button id="mainDistancePlus" aria-label="移動距離を0.1増やす">＋0.1</button></div></div></div><div class="angle-presets" aria-label="保存角度"><button type="button" data-angle-preset="150.30" title="150.30°に設定">V <span>150.30°</span></button><button type="button" data-angle-preset="159.20" title="159.20°に設定">N <span>159.20°</span></button></div><div class="group"><label>スクリーンショット</label><input accept="image/*" id="file" type="file"/></div><div class="group"><div class="row obstacle-mode-row"><button data-mode="obstacle-horizontal" id="obstacleHorizontal">水平線を追加</button><button data-mode="obstacle-vertical" id="obstacleVertical">垂直線を追加</button></div><div class="inline-label"><label for="obstacleLength">線の長さ（壁の幅・高さに対する割合）</label><strong id="obstacleLengthLabel">20%</strong></div><input id="obstacleLength" max="100" min="1" step="1" type="range" value="20"/><div class="row"><button id="obstacleLengthMinus">−1%</button><input id="obstacleLengthInput" max="100" min="1" step="1" type="number" value="20"/><span>%</span><button id="obstacleLengthPlus">+1%</button></div><div class="row obstacle-delete-row"><button id="undoObstacle">最後の線を削除</button><button id="clearObstacles">内部反射線を全削除</button></div><div class="hint" id="obstacleCount">内部反射線：0本</div></div><div class="group" id="shapeGroup">
+</style><style>
+/* 全機種共通：余白・入力欄・ボタンをコンパクト化 */
+.layout{gap:6px;padding:6px}
+.sidebar{padding:9px}
+.sidebar .group{padding-bottom:8px;margin-bottom:8px}
+.sidebar > .group{min-width:0}
+.sidebar label{font-size:11px;margin-bottom:3px;line-height:1.25}
+.sidebar .row{gap:4px;margin:4px 0}
+.sidebar button{font-size:11px;line-height:1.2;padding:5px 5px;min-height:29px;border-radius:5px}
+.sidebar input[type="number"],.sidebar select{font-size:12px;padding:5px 4px;max-width:100%;min-width:0}
+.sidebar input[type="range"]{margin:3px 0;min-height:14px}
+.sidebar .inline-label{margin-bottom:2px}
+.sidebar .hint{font-size:10px;line-height:1.3;margin-top:3px}
+.sidebar .status{font-size:11px;line-height:1.4}
+.sidebar .coord-card{padding:5px}
+.sidebar .coord-card strong{margin-bottom:3px;font-size:11px}
+.sidebar .coord-nudge{grid-template-columns:23px minmax(0,1fr) 23px;gap:2px}
+.sidebar .coord-nudge button{width:23px;min-width:23px;height:27px;min-height:27px;padding:0;font-size:15px}
+.sidebar .coord-nudge input[type=number]{padding:5px 1px;font-size:11px}
+.sidebar .coord-card label{margin-bottom:4px}
+.sidebar .source-size-controls,.sidebar .ball-diameter-controls{padding:4px 6px;margin-bottom:5px;min-height:32px}
+.sidebar .source-size-controls > span{font-size:11px}
+.sidebar .source-size-step{gap:3px}
+.sidebar .source-size-step button{min-width:27px;min-height:27px;padding:2px 4px}
+.sidebar .source-size-step strong{font-size:11px;min-width:32px}
+.sidebar .ray-width-controls{margin-top:0}
+.sidebar .quick-actions{gap:5px;margin-bottom:5px}
+.sidebar .quick-actions button,.sidebar .quick-actions .aim-top-button{
+ min-height:33px;padding:5px 4px;font-size:12px!important
+}
+.sidebar .compact-control-row{gap:5px;padding-bottom:5px;margin-bottom:5px}
+.sidebar .compact-buttons{gap:4px}
+.sidebar .compact-buttons button{min-height:28px;padding:4px 3px;font-size:11px}
+.sidebar .angle-presets{gap:5px;margin:0 0 6px}
+.sidebar .angle-presets button{min-height:29px;padding:4px;font-size:12px}
+.sidebar .angle-presets button span{font-size:10px}
+.sidebar .value{font-size:19px}
+.sidebar .axis-angle{font-size:10px}
+.sidebar .shape-selection{font-size:10px;margin:3px 0}
+.sidebar .shape-controls,.sidebar .trigger-actions,
+.sidebar .layout-preset-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:4px 0}
+.sidebar .shape-controls button,.sidebar .trigger-actions button,.sidebar .layout-preset-actions button{
+ min-width:0;width:100%;min-height:31px;padding:4px 2px;
+ font-size:10px;line-height:1.15;white-space:normal;overflow-wrap:anywhere
+}
+.sidebar .shape-controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sidebar .shape-delete{gap:4px}
+.sidebar .shape-delete button{font-size:11px;padding:4px 3px}
+.sidebar .layout-presets{gap:4px;margin:4px 0}
+.sidebar .layout-presets input,.sidebar .layout-presets select{padding:6px 5px}
+.sidebar #visionBaseSettings{margin-top:5px;padding:6px}
+.sidebar #addVisionBase{margin:3px 0;width:100%;padding:6px}
+.sidebar .trigger-size{gap:5px;margin:5px 0}
+.sidebar .trigger-size label{min-width:64px}
+.sidebar .trigger-size strong{min-width:25px}
+.sidebar .trigger-size input[type=number]{width:49px!important}
+.sidebar .device-preset-row{margin:0 0 5px}
+.sidebar .device-preset-row .device-presets{gap:4px}
+.sidebar .device-preset-row .device-presets button{min-height:29px;font-size:10px;padding:5px 1px;white-space:normal}
+.sidebar .coord-grid,.sidebar .shape-dimensions{gap:5px}
+.sidebar .obstacle-mode-row,.sidebar .obstacle-delete-row{gap:4px}
+.sidebar .obstacle-mode-row button,.sidebar .obstacle-delete-row button{font-size:11px;padding:5px 2px;white-space:normal}
+.sidebar .checkbox{font-size:11px;gap:4px;margin:4px 0}
+.sidebar .group:last-child{margin-bottom:0}
+/* PC 2列表示における各カードも省スペース化 */
+@media(min-width:1200px) and (pointer:fine){
+ .sidebar{gap:6px;padding:7px}
+ .sidebar>.group{padding:6px;margin:0}
+ .sidebar>.quick-actions,.sidebar>.compact-control-row,.sidebar>.angle-presets{margin:0}
+}
+/* 極端に狭い端末ではタップ可能な幅を確保 */
+@container reflection-controls (max-width:300px){
+ .sidebar .trigger-actions,.sidebar .layout-preset-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style><style>
+/* 本体移動距離のスライダーを操作欄内に収める */
+.sidebar .distance-compact #mainDistanceRange{width:100%;min-width:0;box-sizing:border-box;margin:3px 0 2px;accent-color:#fbbf24;cursor:pointer;display:block}
+.sidebar .distance-compact{min-width:0}
+</style></head><body><main class="layout"><section class="viewer" id="viewer"><canvas height="700" id="canvas" width="500"></canvas></section><div id="panelDivider" class="panel-divider" role="separator" aria-label="画像表示と操作パネルの幅を変更" aria-orientation="vertical" tabindex="0" title="左右にドラッグして幅を変更（ダブルクリックで初期値に戻す）"></div><aside class="sidebar"><div class="quick-actions"><button class="aim-top-button" data-mode="aim" id="aim">角度をドラッグ</button><button id="paste">クリップボード</button></div><div class="group compact-control-row"><div class="angle-compact"><div class="angle-readouts" aria-label="現在の角度とX軸・Y軸反転した角度"><span class="value" id="angleLabel">45.00°</span><span class="axis-angle">X軸 <b id="angleMirrorX">315.00°</b></span><span class="axis-angle">Y軸 <b id="angleMirrorY">135.00°</b></span></div><div class="compact-buttons"><button data-step="-0.05">−0.05°</button><button data-step="0.05">＋0.05°</button></div></div><div class="distance-compact"><div class="compact-bounce-label">移動距離 <input aria-label="本体の移動距離（縦壁何本分）" id="mainDistance" min="0.1" max="20" step="0.1" type="number" value="5.0"><span class="unit">本</span></div><input id="mainDistanceRange" type="range" min="0.1" max="20" step="0.1" value="5" aria-label="本体の移動距離をスライダーで設定"><div class="compact-buttons"><button id="mainDistanceMinus" aria-label="移動距離を0.1減らす">−0.1</button><button id="mainDistancePlus" aria-label="移動距離を0.1増やす">＋0.1</button></div></div></div><div class="angle-presets" aria-label="保存角度"><button type="button" data-angle-preset="150.30" title="150.30°に設定">V <span>150.30°</span></button><button type="button" data-angle-preset="159.20" title="159.20°に設定">N <span>159.20°</span></button></div><div class="group"><label>スクリーンショット</label><input accept="image/*" id="file" type="file"/></div><div class="group"><div class="row obstacle-mode-row"><button data-mode="obstacle-horizontal" id="obstacleHorizontal">水平線を追加</button><button data-mode="obstacle-vertical" id="obstacleVertical">垂直線を追加</button></div><div class="inline-label"><label for="obstacleLength">線の長さ（壁の幅・高さに対する割合）</label><strong id="obstacleLengthLabel">20%</strong></div><input id="obstacleLength" max="100" min="1" step="1" type="range" value="20"/><div class="row"><button id="obstacleLengthMinus">−1%</button><input id="obstacleLengthInput" max="100" min="1" step="1" type="number" value="20"/><span>%</span><button id="obstacleLengthPlus">+1%</button></div><div class="row obstacle-delete-row"><button id="undoObstacle">最後の線を削除</button><button id="clearObstacles">内部反射線を全削除</button></div><div class="hint" id="obstacleCount">内部反射線：0本</div></div><div class="group" id="shapeGroup">
 <label>障害物（円・長方形）</label>
 <div class="shape-controls">
 <button type="button" data-mode="shape-select" id="shapeSelect">選択・移動</button>
@@ -260,8 +338,8 @@ button, input[type="button"], input[type="submit"], select {
  <button type="button" id="addVisionBase" aria-expanded="false" aria-controls="visionBaseSettings">＋ ビジョンベースを追加</button>
  <div id="visionBaseSettings" hidden>
  <label class="checkbox"><input id="triggerEnabled" type="checkbox">ビジョンベースを有効にする（初回接触で発動）</label>
- <div class="trigger-actions"><button type="button" id="triggerAddCircle" data-mode="trigger-add">○ 円を追加</button><button type="button" id="triggerMoveCircle" data-mode="trigger-circle">選択・移動</button></div><div class="trigger-actions"><button type="button" id="triggerDeleteCircle">選択した円を削除</button><button type="button" id="triggerClearCircles">すべて削除</button></div><div class="trigger-info" id="triggerCount">ビジョンベース：0個</div>
- <div class="trigger-size"><label for="triggerDiameter">選択した円の直径</label><input id="triggerDiameter" type="range" min="2" max="60" step="1" value="10"><strong id="triggerDiameterLabel">10%</strong></div><div class="trigger-size"><label for="visionDistance">移動距離</label><input id="visionDistance" type="range" min="0.1" max="20" step="0.1" value="4"><input id="visionDistanceInput" type="number" min="0.1" max="20" step="0.1" value="4.0" style="max-width:82px"><strong>本</strong></div>
+ <div class="trigger-actions"><button type="button" id="triggerAddCircle" data-mode="trigger-add">○ 円追加</button><button type="button" id="triggerMoveCircle" data-mode="trigger-circle">選択・移動</button><button type="button" id="triggerDeleteCircle">選択削除</button><button type="button" id="triggerClearCircles">全削除</button></div><div class="trigger-info" id="triggerCount">ビジョンベース：0個</div>
+ <div class="trigger-size"><label for="triggerDiameter">選択した円の直径</label><input id="triggerDiameter" type="range" min="2" max="60" step="1" value="13"><strong id="triggerDiameterLabel">13%</strong></div><div class="trigger-size"><label for="visionDistance">移動距離</label><input id="visionDistance" type="range" min="0.1" max="20" step="0.1" value="4"><input id="visionDistanceInput" type="number" min="0.1" max="20" step="0.1" value="4.0" style="max-width:82px"><strong>本</strong></div>
  
  
  </div>
@@ -498,7 +576,7 @@ function visionBaseAt(p){
 function triggerUI(){
  $('triggerEnabled').checked=trigger.enabled;
  const base=trigger.bases[selectedVisionBase];
- $('triggerDiameter').value=base?Math.round(base.diameter*100):10;
+ $('triggerDiameter').value=base?Math.round(base.diameter*100):13;
  $('triggerDiameterLabel').textContent=$('triggerDiameter').value+'%';
  $('triggerDiameter').disabled=!base;
  $('triggerDeleteCircle').disabled=!base;
@@ -674,20 +752,6 @@ for(const [x,y,dx,dy] of [[mx,a.y,0,mark],[mx,b.y,0,mark],[a.x,my,mark,0],[b.x,m
 }
 const sourceMarkerRadius=Math.max(9,w/110)*sourceSizePercent/100;
 dot(s.x,s.y,'#30d99a',sourceMarkerRadius);
-// 発射地点の目印を追加：点の少し上に長方形の枠を表示する。
-const sourceRectW=sourceMarkerRadius*9.5;
-const sourceRectH=sourceMarkerRadius*4.08;
-const sourceRectGap=sourceMarkerRadius*5.2;
-const sourceRectX=s.x-sourceRectW/2;
-const sourceRectY=s.y-sourceRectGap-sourceMarkerRadius*3.4;
-ctx.save();
-ctx.lineWidth=Math.max(2,w/420);
-ctx.strokeStyle='rgba(48,217,154,.98)';
-ctx.strokeRect(sourceRectX,sourceRectY,sourceRectW,sourceRectH);
-ctx.strokeStyle='rgba(10,16,28,.75)';
-ctx.lineWidth=Math.max(1,w/800);
-ctx.strokeRect(sourceRectX-1,sourceRectY-1,sourceRectW+2,sourceRectH+2);
-ctx.restore();
 const ballRadius=Math.max(1,(b.x-a.x)*ballDiameterPercent/200);if($('showBallShape').checked)drawBallOutline(s.x,s.y,ballRadius,'rgba(255,80,80,.95)');if(b.x-a.x<2||b.y-a.y<2)return;// 光線と外周4辺・内部線分のうち、最初に衝突する線を選ぶ。
 const walls=[[[a.x,a.y],[b.x,a.y]],[[b.x,a.y],[b.x,b.y]],[[b.x,b.y],[a.x,b.y]],[[a.x,b.y],[a.x,a.y]]];
 const segments=walls.concat(obstacles.map(seg=>seg.map(pos).map(q=>[q.x,q.y])));
@@ -726,17 +790,19 @@ function drawFirstBounceExtension(hitX,hitY,dirX,dirY){
 }
 const MAIN_DISTANCE_KEY='reflection-main-distance-v1';
 let mainDistance=5.0;
-try{const stored=localStorage.getItem(MAIN_DISTANCE_KEY);if(stored!==null){const n=Number(stored);if(Number.isFinite(n)&&n>=.1&&n<=100)mainDistance=Math.round(n*10)/10;}}catch(e){}
-$('mainDistance').value=mainDistance.toFixed(1);
+try{const stored=localStorage.getItem(MAIN_DISTANCE_KEY);if(stored!==null){const n=Number(stored);if(Number.isFinite(n)&&n>=.1)mainDistance=Math.round(clamp(n,.1,20)*10)/10;}}catch(e){}
+$('mainDistance').value=mainDistance.toFixed(1);$('mainDistanceRange').value=String(mainDistance);
 function setMainDistance(value){
  const n=Number(value);
- if(!Number.isFinite(n)){$('mainDistance').value=mainDistance.toFixed(1);return;}
- mainDistance=Math.round(clamp(n,.1,100)*10)/10;
+ if(!Number.isFinite(n)){$('mainDistance').value=mainDistance.toFixed(1);$('mainDistanceRange').value=String(mainDistance);return;}
+ mainDistance=Math.round(clamp(n,.1,20)*10)/10;
  $('mainDistance').value=mainDistance.toFixed(1);
+ $('mainDistanceRange').value=String(mainDistance);
  try{localStorage.setItem(MAIN_DISTANCE_KEY,String(mainDistance))}catch(e){}
  draw();
 }
 $('mainDistance').addEventListener('change',e=>setMainDistance(e.target.value));
+$('mainDistanceRange').addEventListener('input',e=>setMainDistance(e.target.value));
 $('mainDistanceMinus').onclick=()=>setMainDistance(mainDistance-.1);
 $('mainDistancePlus').onclick=()=>setMainDistance(mainDistance+.1);
 function traceRay(startX,startY,startVx,startVy,secondary=false){
@@ -899,7 +965,7 @@ c.addEventListener('pointerdown',e=>{
  if(mode==='trigger-add'){
   if(trigger.bases.length>=MAX_VISION_BASES){status('ビジョンベースは最大40個までです。');return;}
   const q=triggerWallPos(p);
-  visionDraft={cx:q.x,cy:q.y,diameter:.10};
+  visionDraft={cx:q.x,cy:q.y,diameter:.13};
   drag='trigger-add';c.setPointerCapture(e.pointerId);draw();return;
  }
  if(mode==='trigger-circle'){
