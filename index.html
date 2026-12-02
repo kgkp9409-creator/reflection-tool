@@ -803,19 +803,41 @@ const MAIN_DISTANCE_KEY='reflection-main-distance-v1';
 let mainDistance=5.0;
 try{const stored=localStorage.getItem(MAIN_DISTANCE_KEY);if(stored!==null){const n=Number(stored);if(Number.isFinite(n)&&n>=.1)mainDistance=Math.round(clamp(n,.1,20)*10)/10;}}catch(e){}
 $('mainDistance').value=mainDistance.toFixed(1);$('mainDistanceRange').value=String(mainDistance);
-function setMainDistance(value){
+// スライダー操作中の高頻度な全画面描画を抑える（約12回/秒）。
+// 最後に選んだ数値は常に即座に更新し、操作終了時には最終軌道を描画する。
+let mainDistanceDrawTimer=null;
+let mainDistanceLastDrawAt=0;
+function scheduleMainDistanceDraw(immediate=false){
+ if(immediate){
+  if(mainDistanceDrawTimer!==null){clearTimeout(mainDistanceDrawTimer);mainDistanceDrawTimer=null;}
+  mainDistanceLastDrawAt=performance.now();draw();return;
+ }
+ if(mainDistanceDrawTimer!==null)return;
+ const wait=Math.max(0,85-(performance.now()-mainDistanceLastDrawAt));
+ mainDistanceDrawTimer=setTimeout(()=>{
+  mainDistanceDrawTimer=null;
+  requestAnimationFrame(()=>{mainDistanceLastDrawAt=performance.now();draw();});
+ },wait);
+}
+function setMainDistance(value,immediate=false){
  const n=Number(value);
  if(!Number.isFinite(n)){$('mainDistance').value=mainDistance.toFixed(1);$('mainDistanceRange').value=String(mainDistance);return;}
- mainDistance=Math.round(clamp(n,.1,20)*10)/10;
+ const next=Math.round(clamp(n,.1,20)*10)/10;
+ if(next===mainDistance){
+  if(immediate)scheduleMainDistanceDraw(true);
+  return;
+ }
+ mainDistance=next;
  $('mainDistance').value=mainDistance.toFixed(1);
  $('mainDistanceRange').value=String(mainDistance);
  try{localStorage.setItem(MAIN_DISTANCE_KEY,String(mainDistance))}catch(e){}
- draw();
+ scheduleMainDistanceDraw(immediate);
 }
-$('mainDistance').addEventListener('change',e=>setMainDistance(e.target.value));
-$('mainDistanceRange').addEventListener('input',e=>setMainDistance(e.target.value));
-$('mainDistanceMinus').onclick=()=>setMainDistance(mainDistance-.1);
-$('mainDistancePlus').onclick=()=>setMainDistance(mainDistance+.1);
+$('mainDistance').addEventListener('change',e=>setMainDistance(e.target.value,true));
+$('mainDistanceRange').addEventListener('input',e=>setMainDistance(e.target.value,false));
+$('mainDistanceRange').addEventListener('change',e=>setMainDistance(e.target.value,true));
+$('mainDistanceMinus').onclick=()=>setMainDistance(mainDistance-.1,true);
+$('mainDistancePlus').onclick=()=>setMainDistance(mainDistance+.1,true);
 function traceRay(startX,startY,startVx,startVy,secondary=false){
 let x=clamp(startX,a.x,b.x),y=clamp(startY,a.y,b.y),vx=startVx,vy=startVy;
 // ビジョンの移動距離は、縦の壁の長さを1.0とする反射区間の経路長合計。
