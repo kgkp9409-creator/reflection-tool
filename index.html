@@ -655,7 +655,8 @@ function paintShape(sh,selected=false,preview=false){
 function solidCollision(x,y,vx,vy){
  let best=null;
  const eps=1e-6;
- for(const sh of shapes){
+ for(let shapeIndex=0;shapeIndex<shapes.length;shapeIndex++){
+  const sh=shapes[shapeIndex];
   const p=pos(sh),d=shapeDimensions(sh),rx=d.rw*c.width,ry=d.rh*c.height;
   let t=Infinity,nx=0,ny=0,reverseOnShallow=false,contactX=0,contactY=0,isCircle=false,sideSector=false;
   if(sh.type==='circle'){
@@ -707,7 +708,7 @@ function solidCollision(x,y,vx,vy){
     else if(far>eps){t=far;nx=exitNx;ny=exitNy}
    }
   }
-  if(Number.isFinite(t)&&t>eps&&(!best||t<best.t))best={t,nx,ny,reverseOnShallow,contactX,contactY,isCircle,sideSector};
+  if(Number.isFinite(t)&&t>eps&&(!best||t<best.t))best={t,nx,ny,reverseOnShallow,contactX,contactY,isCircle,sideSector,shapeIndex};
  }
  return best;
 }
@@ -1000,13 +1001,58 @@ if(trigger.enabled){
 }
 const rad=angle*Math.PI/180;
 ctx.lineWidth=Math.max(2,w/250);ctx.lineJoin='round';
-function drawFirstBounceExtension(hitX,hitY,dirX,dirY){
- const times=[];
- if(dirX>1e-10)times.push((w-hitX)/dirX);
- if(dirX<-1e-10)times.push((0-hitX)/dirX);
- if(dirY>1e-10)times.push((h-hitY)/dirY);
- if(dirY<-1e-10)times.push((0-hitY)/dirY);
- const tEnd=Math.min(...times.filter(t=>t>1e-5));
+// 薄い直進延長線は「次に当たる壁または障害物」までを1反射分とする。
+// 直前に貫通した障害物自身の裏面は数えず、その先の別の判定に当たるまで延ばす。
+function drawFirstBounceExtension(hitX,hitY,dirX,dirY,ignoredShape=-1,ignoredSegment=-1){
+ let tEnd=Infinity;
+ // 外壁・内部反射線への交点。
+ for(let j=0;j<segments.length;j++){
+  if(j===ignoredSegment)continue;
+  const [[px,py],[qx,qy]]=segments[j];
+  const sx=qx-px,sy=qy-py,den=dirX*sy-dirY*sx;
+  if(Math.abs(den)<1e-9)continue;
+  const dx=px-hitX,dy=py-hitY;
+  const t=(dx*sy-dy*sx)/den,u=(dx*dirY-dy*dirX)/den;
+  if(t>1e-5&&u>=-1e-7&&u<=1+1e-7)tEnd=Math.min(tEnd,t);
+ }
+ // 円・長方形・ブロックにも反応し、壁と同様に1反射として数える。
+ for(let i=0;i<shapes.length;i++){
+  if(i===ignoredShape)continue;
+  const sh=shapes[i],p=pos(sh),d=shapeDimensions(sh),rx=d.rw*c.width,ry=d.rh*c.height;
+  if(sh.type==='circle'){
+   const ox=hitX-p.x,oy=hitY-p.y;
+   const bb=ox*dirX+oy*dirY,cc=ox*ox+oy*oy-rx*rx,disc=bb*bb-cc;
+   if(disc>=0){
+    const root=Math.sqrt(disc),t1=-bb-root,t2=-bb+root;
+    if(t1>1e-5)tEnd=Math.min(tEnd,t1);
+    else if(t2>1e-5)tEnd=Math.min(tEnd,t2);
+   }
+  }else{
+   let near=-Infinity,far=Infinity,valid=true;
+   for(const [origin,dir,lo,hi] of [
+    [hitX,dirX,p.x-rx,p.x+rx],[hitY,dirY,p.y-ry,p.y+ry]
+   ]){
+    if(Math.abs(dir)<1e-9){if(origin<lo||origin>hi){valid=false;break}}
+    else{
+     const t1=(lo-origin)/dir,t2=(hi-origin)/dir;
+     near=Math.max(near,Math.min(t1,t2));
+     far=Math.min(far,Math.max(t1,t2));
+    }
+   }
+   if(valid&&far>=Math.max(near,0)){
+    if(near>1e-5)tEnd=Math.min(tEnd,near);
+    else if(far>1e-5)tEnd=Math.min(tEnd,far);
+   }
+  }
+ }
+ if(!Number.isFinite(tEnd)){
+  const candidates=[];
+  if(dirX>1e-9)candidates.push((w-hitX)/dirX);
+  if(dirX< -1e-9)candidates.push((0-hitX)/dirX);
+  if(dirY>1e-9)candidates.push((h-hitY)/dirY);
+  if(dirY< -1e-9)candidates.push((0-hitY)/dirY);
+  tEnd=Math.min(...candidates.filter(t=>t>1e-5));
+ }
  if(Number.isFinite(tEnd)){
   ctx.save();ctx.globalAlpha=.38;
   line(hitX,hitY,hitX+dirX*tEnd,hitY+dirY*tEnd,'#fff7a8',Math.max(2,w/320)*rayWidthPercent/100);
@@ -1038,7 +1084,7 @@ if(!trajectoryCache||trajectoryCache.key!==pathKey){
    const blocked=!!(solid&&(!best||solid.t<best.t));
    if(blocked)best={t:solid.t,j:-1,nx:solid.nx,ny:solid.ny,
     reverseOnShallow:solid.reverseOnShallow,contactX:solid.contactX,
-    contactY:solid.contactY,isCircle:solid.isCircle,sideSector:solid.sideSector};
+    contactY:solid.contactY,isCircle:solid.isCircle,sideSector:solid.sideSector,shapeIndex:solid.shapeIndex};
    const remaining=maxDistance-travelled;
    const distance=best?Math.min(best.t,remaining):remaining;
    if(!Number.isFinite(distance)||distance<=1e-7)break;
@@ -1052,10 +1098,11 @@ if(!trajectoryCache||trajectoryCache.key!==pathKey){
      }
     }
    }
+   // 補助線は1ショットにつき最初の衝突だけに付ける。障害物も外壁も同じ1反射として扱う。
    parts.push({x,y,vx,vy,start:travelled,length:distance,
-    firstWall:i===0&&best&&best.j>=0&&best.j<4&&best.t<=remaining,
-    // 円形・長方形・ブロック・内部反射線への衝突時も、直進した場合の薄い延長線を描く。
-    obstacleHit:!!best&&best.t<=remaining+1e-7&&(blocked||best.j>=4)});
+    firstHit:i===0&&!!best&&best.t<=remaining+1e-7,
+    collidedShape:blocked?best.shapeIndex:-1,
+    collidedSegment:blocked?-1:(best?best.j:-1)});
    travelled+=distance;
    if(!best||distance<best.t-1e-7)break;
    x+=vx*distance;y+=vy*distance;
@@ -1110,11 +1157,8 @@ function paintCachedPath(parts,maximum,secondary){
     (secondary?Math.max(4,w/135):Math.max(2,w/250))*rayWidthPercent/100);
   if(!secondary&&$('showBallShape').checked)drawBallOutline(endX,endY,ballRadius);
   if(!secondary&&available>=seg.length-1e-6){
-   if(seg.firstWall)drawFirstBounceExtension(endX,endY,seg.vx,seg.vy);
-   if(seg.obstacleHit){
-    ctx.save();ctx.globalAlpha=.55;
-    drawFirstBounceExtension(endX,endY,seg.vx,seg.vy);
-    ctx.restore();
+   if(seg.firstHit){
+    drawFirstBounceExtension(endX,endY,seg.vx,seg.vy,seg.collidedShape,seg.collidedSegment);
    }
   }
   if(available<seg.length-1e-6)break;
