@@ -564,11 +564,39 @@ function nearestFreeBlockPosition(sh){
  }
  sh.x=initial.x;sh.y=initial.y;
 }
+// ブロックの中心軸だけを揃えるスナップ。ブロック間の距離は変更しない。
+// 横並びならY軸、縦並びならX軸だけ補正する。
+function snapBlockTarget(sh,targetX,targetY){
+ if(sh.type!=='block')return {x:targetX,y:targetY};
+ const self=blockMarkerRect(sh);
+ const axisPx=11;
+ let x=targetX,y=targetY,bestX=axisPx,bestY=axisPx;
+ for(const other of shapes){
+  if(other===sh||other.type!=='block')continue;
+  const r=blockMarkerRect(other);
+  const dx=targetX-other.x,dy=targetY-other.y;
+  const horizontalSpacing=self.hw+r.hw;
+  const verticalSpacing=self.hh+r.hh;
+  // 左右に並ぶブロック：高さ（目印の中心Y座標）だけを合わせる。
+  if(Math.abs(dx)>=horizontalSpacing-1e-8 && Math.abs(dx)<horizontalSpacing*2.25){
+   const offsetY=Math.abs(dy)*c.height;
+   if(offsetY<bestY){y=other.y;bestY=offsetY}
+  }
+  // 上下に並ぶブロック：横位置（目印の中心X座標）だけを合わせる。
+  if(Math.abs(dy)>=verticalSpacing-1e-8 && Math.abs(dy)<verticalSpacing*2.25){
+   const offsetX=Math.abs(dx)*c.width;
+   if(offsetX<bestX){x=other.x;bestX=offsetX}
+  }
+ }
+ return {x,y};
+}
 // 目印の衝突を連続判定する。高速にドラッグしても他の目印をすり抜けない。
 function moveShapeWithoutMarkerOverlap(sh,targetX,targetY){
  const oldX=sh.x,oldY=sh.y;
- const tx=clamp(targetX,0,1),ty=clamp(targetY,0,1);
- if(sh.type!=='block'){sh.x=tx;sh.y=ty;return}
+ const rawX=clamp(targetX,0,1),rawY=clamp(targetY,0,1);
+ if(sh.type!=='block'){sh.x=rawX;sh.y=rawY;return}
+ const snapped=snapBlockTarget(sh,rawX,rawY);
+ const tx=snapped.x,ty=snapped.y;
  const dx=tx-oldX,dy=ty-oldY;
  if(dx===0&&dy===0)return;
  const a=blockMarkerRect(sh);
@@ -597,7 +625,11 @@ function paintBlockMarker(sh){
  ctx.fillStyle='rgba(255,255,255,.07)';ctx.strokeStyle='#000000';
  ctx.lineWidth=Math.max(1.5,c.width/700);
  ctx.beginPath();ctx.rect((r.x-r.hw)*c.width,(r.y-r.hh)*c.height,r.hw*2*c.width,r.hh*2*c.height);
- ctx.fill();ctx.stroke();ctx.restore();
+ ctx.fill();ctx.stroke();
+ // 目印の中央を通る黒い縦線（内側の長方形の上端から下端まで）
+ ctx.beginPath();ctx.moveTo(r.x*c.width,(r.y-r.hh)*c.height);
+ ctx.lineTo(r.x*c.width,(r.y+r.hh)*c.height);ctx.stroke();
+ ctx.restore();
 }
 function paintShape(sh,selected=false,preview=false){
  const p=pos(sh),d=shapeDimensions(sh),rx=d.rw*c.width,ry=d.rh*c.height;
