@@ -369,8 +369,11 @@ button, input[type="button"], input[type="submit"], select {
 <div class="group" id="layoutPresetGroup">
  <label>配置プリセット</label>
  <div class="layout-presets">
-  <input id="layoutPresetName" type="text" list="presetQuestNames" maxlength="60" placeholder="クエスト名" aria-label="クエスト名">
-  <datalist id="presetQuestNames"></datalist><button id="layoutPresetSave" type="button" class="primary">配置を保存</button>
+  <select id="layoutQuestSelect" aria-label="保存済みクエスト名を選択"><option value="">保存済みクエスト名を選択</option></select>
+ </div>
+ <div class="layout-presets">
+  <input id="layoutPresetName" type="text" maxlength="60" placeholder="クエスト名を入力" aria-label="クエスト名を入力">
+  <button id="layoutPresetSave" type="button" class="primary">配置を保存</button>
  </div>
  <div class="preset-stage-phase">
   <label for="layoutPresetStage">ステージ <select id="layoutPresetStage" aria-label="ステージ番号">
@@ -1569,10 +1572,14 @@ function refreshLayoutPresetList(selected=''){
  sel.appendChild(hint);
  const names=new Set();
  Object.keys(layoutPresets).forEach(key=>{const item=layoutPresets[key]||{};names.add(String(item.name||key).trim())});
- const datalist=$('presetQuestNames');datalist.replaceChildren();
- [...names].sort((a,b)=>a.localeCompare(b,'ja')).forEach(n=>{
-  const opt=document.createElement('option');opt.value=n;datalist.appendChild(opt);
+ const questSel=$('layoutQuestSelect');
+ questSel.replaceChildren();
+ const questHint=document.createElement('option');questHint.value='';questHint.textContent='保存済みクエスト名を選択';
+ questSel.appendChild(questHint);
+ [...names].filter(Boolean).sort((a,b)=>a.localeCompare(b,'ja')).forEach(n=>{
+  const opt=document.createElement('option');opt.value=n;opt.textContent=n;questSel.appendChild(opt);
  });
+ questSel.value=names.has(name)?name:'';
  const keys=Object.keys(layoutPresets).filter(key=>
   name&&String((layoutPresets[key]||{}).name||key).trim()===name
  ).sort((a,b)=>{
@@ -1593,6 +1600,13 @@ function refreshLayoutPresetList(selected=''){
  // 一致するステージ・フェーズがあれば選択し、違うクエストの配置は絶対に選ばない。
  sel.value=(keys.includes(prior)&&Number(layoutPresets[prior].stage||1)===stage&&Number(layoutPresets[prior].phase||1)===phase)?prior:(matching||'');
 }
+$('layoutQuestSelect').addEventListener('change',()=>{
+ const quest=$('layoutQuestSelect').value;
+ if(!quest)return;
+ $('layoutPresetName').value=quest;
+ // 選んだクエストのステージとフェーズだけを候補に残す。
+ refreshLayoutPresetList('');
+});
 $('layoutPresetName').addEventListener('input',()=>refreshLayoutPresetList(''));
 $('layoutPresetName').addEventListener('change',()=>refreshLayoutPresetList(''));
 $('layoutPresetStage').addEventListener('change',()=>refreshLayoutPresetList(''));
