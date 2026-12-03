@@ -389,7 +389,7 @@ button, input[type="button"], input[type="submit"], select {
  </div>
  <div class="layout-preset-actions">
   <button id="layoutPresetLoad" type="button">選択を読込</button>
-  <button id="layoutPresetDelete" type="button">選択を削除</button>
+  <button id="layoutPresetDelete" type="button" title="選択したステージ・フェーズの保存データのみ削除">プリセット削除</button>
   <button id="layoutPresetExport" type="button">JSON書き出し</button>
   <button id="layoutShareUrl" type="button">共有URLをコピー</button>
  </div>
@@ -1654,10 +1654,20 @@ $('layoutPresetLoad').onclick=()=>{
  catch(e){status('読み込みできません：'+e.message)}
 };
 $('layoutPresetDelete').onclick=()=>{
- const name=$('layoutPresetList').value;
- if(!name||!layoutPresets[name]){status('削除するプリセットを選択してください。');return}
- if(!confirm('保存済みの「'+name+'」を削除しますか？（現在の画面上の障害物は残ります）'))return;
- delete layoutPresets[name];storeLayouts();refreshLayoutPresetList();status('「'+name+'」を削除しました。');
+ const key=$('layoutPresetList').value;
+ const item=layoutPresets[key];
+ if(!key||!item){status('削除するステージ・フェーズを選択してください。');return}
+ const quest=String(item.name||$('layoutPresetName').value);
+ const stage=Number(item.stage)||1,phase=Number(item.phase)||1;
+ if(!confirm('「'+quest+'」ステージ'+stage+'・フェーズ'+phase+' の保存データを削除しますか？\n※現在の画面の配置と、ほかのプリセットは残ります。'))return;
+ delete layoutPresets[key];
+ if(!storeLayouts()){
+  layoutPresets[key]=item;
+  refreshLayoutPresetList(key);
+  return;
+ }
+ refreshLayoutPresetList('');
+ status('「'+quest+'」ステージ'+stage+'・フェーズ'+phase+' のプリセットを削除しました。');
 };
 $('layoutPresetExport').onclick=()=>{
  try{
