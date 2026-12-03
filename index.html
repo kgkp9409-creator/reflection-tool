@@ -1053,7 +1053,9 @@ if(!trajectoryCache||trajectoryCache.key!==pathKey){
     }
    }
    parts.push({x,y,vx,vy,start:travelled,length:distance,
-    firstWall:i===0&&best&&best.j>=0&&best.j<4&&best.t<=remaining});
+    firstWall:i===0&&best&&best.j>=0&&best.j<4&&best.t<=remaining,
+    // 円形・長方形・ブロック・内部反射線への衝突時も、直進した場合の薄い延長線を描く。
+    obstacleHit:!!best&&best.t<=remaining+1e-7&&(blocked||best.j>=4)});
    travelled+=distance;
    if(!best||distance<best.t-1e-7)break;
    x+=vx*distance;y+=vy*distance;
@@ -1107,8 +1109,14 @@ function paintCachedPath(parts,maximum,secondary){
   line(seg.x,seg.y,endX,endY,color,
     (secondary?Math.max(4,w/135):Math.max(2,w/250))*rayWidthPercent/100);
   if(!secondary&&$('showBallShape').checked)drawBallOutline(endX,endY,ballRadius);
-  if(!secondary&&seg.firstWall&&available>=seg.length-1e-6)
-   drawFirstBounceExtension(endX,endY,seg.vx,seg.vy);
+  if(!secondary&&available>=seg.length-1e-6){
+   if(seg.firstWall)drawFirstBounceExtension(endX,endY,seg.vx,seg.vy);
+   if(seg.obstacleHit){
+    ctx.save();ctx.globalAlpha=.55;
+    drawFirstBounceExtension(endX,endY,seg.vx,seg.vy);
+    ctx.restore();
+   }
+  }
   if(available<seg.length-1e-6)break;
  }
 }
