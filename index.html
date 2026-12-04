@@ -399,6 +399,20 @@ button, input[type="button"], input[type="submit"], select {
 .sidebar .sticky-aim-header .sticky-angle-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%;margin:0}
 .sidebar .sticky-aim-header .sticky-angle-steps .compact-buttons{display:contents}
 .sidebar .sticky-aim-header .sticky-angle-steps button{min-width:0;min-height:28px;font-size:11px;padding:4px 5px}
+</style><style>
+/* paint layers: compact single-column list with visibility controls */
+#paintGroup .paint-layers{border:1px solid #43526c;border-radius:7px;padding:7px;margin:6px 0;background:rgba(10,18,31,.46)}
+#paintGroup .paint-layer-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;font-size:12px}
+#paintGroup .paint-layer-title button{flex:0 0 auto;padding:4px 10px;min-height:27px}
+#paintGroup .paint-layer-list{display:flex;flex-direction:column-reverse;gap:4px;max-height:170px;overflow-y:auto}
+#paintGroup .paint-layer-row{display:flex;align-items:center;gap:5px;min-width:0;padding:3px 4px;border:1px solid #45536a;border-radius:5px;background:#162235}
+#paintGroup .paint-layer-row.active{border-color:#5cacf0;background:#1d3952}
+#paintGroup .paint-layer-row button{min-height:26px;flex:0 0 auto;padding:3px 7px;font-size:11px}
+#paintGroup .paint-layer-row .paint-layer-name{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#paintGroup .paint-layer-row .paint-layer-eye{width:32px;min-width:32px;padding:2px}
+#paintGroup .paint-layer-row .paint-layer-eye[aria-pressed="false"]{opacity:.5}
+#paintGroup .paint-layer-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+#paintGroup .paint-layer-actions button{min-width:0;width:100%;min-height:28px;padding:4px 2px;font-size:10px}
 </style></head><body><main class="layout"><section class="viewer" id="viewer"><div id="imageCanvasStack"><canvas height="700" id="canvas" width="500"></canvas><canvas height="700" id="paintCanvas" width="500" aria-label="ペイント用レイヤー"></canvas></div></section><div id="panelDivider" class="panel-divider" role="separator" aria-label="画像表示と操作パネルの幅を変更" aria-orientation="vertical" tabindex="0" title="左右にドラッグして幅を変更（ダブルクリックで初期値に戻す）"></div><aside class="sidebar"><div class="sticky-aim-header"><div class="quick-actions"><button class="aim-top-button" data-mode="aim" id="aim">角度をドラッグ</button><button id="paste">クリップボード</button></div><div class="sticky-angle-summary" aria-label="現在の角度と横対縦の比率"><span class="value" id="angleLabel">45.00°</span><span class="vector-ratio" id="angleVectorRatio" aria-label="進行方向の横対縦の比">横:縦 1.000:1.000</span></div><div class="sticky-angle-steps"><div class="compact-buttons"><button data-step="-0.05">−0.05°</button><button data-step="0.05">＋0.05°</button></div></div></div><div class="group compact-control-row"><div class="angle-compact"><div class="angle-readouts" aria-label="X軸・Y軸反転した角度"><span class="axis-angle">X軸 <b id="angleMirrorX">315.00°</b></span><span class="axis-angle">Y軸 <b id="angleMirrorY">135.00°</b></span></div></div><div class="distance-compact"><div class="compact-bounce-label">移動距離 <input aria-label="本体の移動距離（縦壁何本分）" id="mainDistance" min="0.1" max="20" step="0.1" type="number" value="5.0"><span class="unit">本</span></div><input id="mainDistanceRange" type="range" min="0.1" max="20" step="0.1" value="5" aria-label="本体の移動距離をスライダーで設定"><div class="compact-buttons"><button id="mainDistanceMinus" aria-label="移動距離を0.1減らす">−0.1</button><button id="mainDistancePlus" aria-label="移動距離を0.1増やす">＋0.1</button></div></div></div><input accept="image/*" id="file" type="file" hidden/><div class="group" id="shapeGroup">
 <label>障害物（円・長方形・ブロック）</label>
 <div class="shape-controls">
@@ -473,11 +487,71 @@ button, input[type="button"], input[type="submit"], select {
  <div class="paint-row"><label for="paintTool">描画方法</label><select id="paintTool" aria-label="ペイントの描画方法"><option value="free">フリーハンド</option><option value="line">直線補助</option><option value="fill">塗りつぶし</option></select></div>
  <div class="paint-row"><label for="paintSize">太さ <strong id="paintSizeLabel">16px</strong></label><input type="range" id="paintSize" min="1" max="300" step="1" value="16"></div>
  <div class="paint-row"><label for="paintOpacity">透明度 <strong id="paintOpacityLabel">100%</strong></label><input type="range" id="paintOpacity" min="1" max="100" step="1" value="100" aria-label="不透明度"></div>
- <div class="paint-row paint-bottom-buttons"><button type="button" id="paintUndo">1つ戻す</button><button type="button" id="paintRedo">やり直し</button><button type="button" id="paintClear">全消去</button><button class="primary" type="button" id="paintSave">画像保存</button></div>
+ <div class="paint-layers">
+  <div class="paint-layer-title"><strong>レイヤー</strong><button type="button" id="paintLayerAdd">＋追加</button></div>
+  <div id="paintLayerList" class="paint-layer-list" aria-label="ペイントレイヤー一覧"></div>
+  <div class="paint-layer-actions"><button type="button" id="paintLayerRename">名前変更</button><button type="button" id="paintLayerUp">↑ 上へ</button><button type="button" id="paintLayerDown">↓ 下へ</button><button type="button" id="paintLayerDelete">削除</button></div>
+ </div>
+ <div class="paint-row paint-bottom-buttons"><button type="button" id="paintUndo">1つ戻す</button><button type="button" id="paintRedo">やり直し</button><button type="button" id="paintClear">選択消去</button><button class="primary" type="button" id="paintSave">画像保存</button></div>
  </div><div class="status" id="status">画像を読み込んでください。</div></aside></main><script>
 (()=>{'use strict';const $=id=>document.getElementById(id),c=$('canvas'),ctx=c.getContext('2d'),viewer=$('viewer');
 const paintCanvas=$('paintCanvas'),paintCtx=paintCanvas.getContext('2d'),canvasStack=$('imageCanvasStack');
-let paintEnabled=false,paintPointer=null,paintStrokes=[],paintRedoStrokes=[],paintCurrent=null;
+let paintEnabled=false,paintPointer=null,paintCurrent=null;
+let paintLayerNextId=2,paintLayers=[{id:1,name:'レイヤー 1',visible:true,strokes:[],redo:[]}],paintActiveLayerId=1;
+const activePaintLayer=()=>paintLayers.find(layer=>layer.id===paintActiveLayerId)||paintLayers[0];
+function paintFinishCurrent(){if(paintCurrent){paintCurrent=null;redrawPaintStrokes()}}
+function renderPaintLayerList(){
+ const list=$('paintLayerList');list.replaceChildren();
+ for(const layer of paintLayers){
+  const row=document.createElement('div');row.className='paint-layer-row'+(layer.id===paintActiveLayerId?' active':'');
+  const select=document.createElement('button');select.type='button';select.className='paint-layer-name';select.textContent=layer.name;select.title=layer.name;
+  select.setAttribute('aria-pressed',String(layer.id===paintActiveLayerId));
+  select.onclick=()=>{paintActiveLayerId=layer.id;paintFinishCurrent();redrawPaintStrokes();renderPaintLayerList()};
+  const visibility=document.createElement('button');visibility.type='button';visibility.className='paint-layer-eye';
+  visibility.textContent=layer.visible?'◉':'○';visibility.title=layer.visible?'非表示にする':'表示する';
+  visibility.setAttribute('aria-label',layer.name+(layer.visible?'を非表示':'を表示'));
+  visibility.setAttribute('aria-pressed',String(layer.visible));
+  visibility.onclick=()=>{layer.visible=!layer.visible;redrawPaintStrokes();renderPaintLayerList()};
+  row.append(select,visibility);list.appendChild(row);
+ }
+ const index=paintLayers.findIndex(l=>l.id===paintActiveLayerId);
+ $('paintLayerUp').disabled=index===paintLayers.length-1;
+ $('paintLayerDown').disabled=index===0;
+ $('paintLayerDelete').disabled=paintLayers.length<=1;
+}
+$('paintLayerAdd').onclick=()=>{
+ paintFinishCurrent();
+ const id=paintLayerNextId++;
+ const layer={id,name:'レイヤー '+id,visible:true,strokes:[],redo:[]};
+ // Newly added layer is placed immediately above the selected layer.
+ paintLayers.splice(paintLayers.findIndex(l=>l.id===paintActiveLayerId)+1,0,layer);
+ paintActiveLayerId=id;redrawPaintStrokes();renderPaintLayerList();
+};
+$('paintLayerRename').onclick=()=>{
+ const layer=activePaintLayer();const name=prompt('レイヤー名',layer.name);
+ if(name===null)return;
+ const trimmed=name.trim().slice(0,40);if(!trimmed)return;
+ layer.name=trimmed;renderPaintLayerList();
+};
+function shiftPaintLayer(direction){
+ paintFinishCurrent();
+ const i=paintLayers.findIndex(l=>l.id===paintActiveLayerId),j=i+direction;
+ if(j<0||j>=paintLayers.length)return;
+ [paintLayers[i],paintLayers[j]]=[paintLayers[j],paintLayers[i]];
+ redrawPaintStrokes();renderPaintLayerList();
+}
+$('paintLayerUp').onclick=()=>shiftPaintLayer(1);
+$('paintLayerDown').onclick=()=>shiftPaintLayer(-1);
+$('paintLayerDelete').onclick=()=>{
+ if(paintLayers.length<=1)return;
+ const layer=activePaintLayer();
+ if(!confirm('「'+layer.name+'」を削除しますか？'))return;
+ const i=paintLayers.findIndex(l=>l.id===paintActiveLayerId);
+ paintLayers.splice(i,1);
+ paintActiveLayerId=paintLayers[Math.min(i,paintLayers.length-1)].id;
+ paintCurrent=null;redrawPaintStrokes();renderPaintLayerList();
+};
+renderPaintLayerList();
 function updatePaintCanvasSize(){
  const ww=c.width,hh=c.height,sw=c.style.width,sh=c.style.height;
  if(paintCanvas.width!==ww||paintCanvas.height!==hh){paintCanvas.width=ww;paintCanvas.height=hh;redrawPaintStrokes()}
@@ -486,9 +560,26 @@ function updatePaintCanvasSize(){
 }
 function paintPoint(e){const r=paintCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)*paintCanvas.width/Math.max(1,r.width),y:(e.clientY-r.top)*paintCanvas.height/Math.max(1,r.height)}}
 function paintStroke(stroke){paintStrokeToContext(paintCtx,stroke,true)}
-function redrawPaintStrokes(){paintCtx.clearRect(0,0,paintCanvas.width,paintCanvas.height);for(const stroke of paintStrokes)paintStroke(stroke);if(paintCurrent)paintStroke(paintCurrent);updatePaintButtons()}
-function updatePaintButtons(){const undo=$('paintUndo'),redo=$('paintRedo');if(undo)undo.disabled=!paintStrokes.length;if(redo)redo.disabled=!paintRedoStrokes.length}
-function commitPaintStroke(stroke){if(!stroke)return;paintStrokes.push(stroke);paintRedoStrokes=[];redrawPaintStrokes()}
+function redrawPaintStrokes(){
+ paintCtx.clearRect(0,0,paintCanvas.width,paintCanvas.height);
+ for(const layer of paintLayers){
+  if(!layer.visible)continue;
+  for(const stroke of layer.strokes)paintStroke(stroke);
+  if(layer.id===paintActiveLayerId&&paintCurrent)paintStroke(paintCurrent);
+ }
+ updatePaintButtons();
+}
+function updatePaintButtons(){
+ const layer=activePaintLayer();
+ $('paintUndo').disabled=!layer.strokes.length;
+ $('paintRedo').disabled=!layer.redo.length;
+ $('paintClear').disabled=!layer.strokes.length;
+}
+function commitPaintStroke(stroke){
+ if(!stroke)return;
+ const layer=activePaintLayer();layer.strokes.push(stroke);layer.redo=[];
+ redrawPaintStrokes();
+}
 function setPaintEnabled(on){
  paintEnabled=!!on;paintPointer=null;paintCurrent=null;
  canvasStack.classList.toggle('paint-active',paintEnabled);
@@ -519,7 +610,7 @@ function paintFloodFill(point,color,opacity){
  const maskCanvas=document.createElement('canvas');
  maskCanvas.width=w;maskCanvas.height=h;
  const maskCtx=maskCanvas.getContext('2d',{willReadFrequently:true});
- for(const stroke of paintStrokes)paintStrokeToContext(maskCtx,stroke,false);
+ for(const stroke of activePaintLayer().strokes)paintStrokeToContext(maskCtx,stroke,false);
  let imageData;
  try{imageData=maskCtx.getImageData(0,0,w,h)}
  catch(err){status('ペイントの画素情報を取得できません。');return}
@@ -591,6 +682,7 @@ function paintStrokeToContext(ctx,stroke,includeOpacity=true){
 }
 paintCanvas.addEventListener('pointerdown',e=>{
  if(!paintEnabled||!img||paintPointer!==null)return;
+ if(!activePaintLayer().visible){activePaintLayer().visible=true;renderPaintLayerList()}
  if(e.pointerType==='touch'&&!e.isPrimary)return;
  e.preventDefault();paintPointer=e.pointerId;paintCanvas.setPointerCapture(e.pointerId);
  const tool=$('paintTool').value,color=$('paintColor').value,opacity=Number($('paintOpacity').value)/100;
@@ -625,9 +717,9 @@ function finishPaintStroke(e){
  paintPointer=null;
 }
 paintCanvas.addEventListener('pointerup',finishPaintStroke);paintCanvas.addEventListener('pointercancel',finishPaintStroke);
-$('paintUndo').onclick=()=>{if(!paintStrokes.length)return;paintRedoStrokes.push(paintStrokes.pop());paintCurrent=null;redrawPaintStrokes()};
-$('paintRedo').onclick=()=>{if(!paintRedoStrokes.length)return;paintStrokes.push(paintRedoStrokes.pop());paintCurrent=null;redrawPaintStrokes()};
-$('paintClear').onclick=()=>{if(!paintStrokes.length)return;if(!confirm('ペイントをすべて消去しますか？'))return;paintStrokes=[];paintRedoStrokes=[];paintCurrent=null;redrawPaintStrokes()};
+$('paintUndo').onclick=()=>{const layer=activePaintLayer();if(!layer.strokes.length)return;layer.redo.push(layer.strokes.pop());paintCurrent=null;redrawPaintStrokes()};
+$('paintRedo').onclick=()=>{const layer=activePaintLayer();if(!layer.redo.length)return;layer.strokes.push(layer.redo.pop());paintCurrent=null;redrawPaintStrokes()};
+$('paintClear').onclick=()=>{const layer=activePaintLayer();if(!layer.strokes.length)return;if(!confirm('「'+layer.name+'」のペイントをすべて消去しますか？'))return;layer.strokes=[];layer.redo=[];paintCurrent=null;redrawPaintStrokes()};
 function saveCanvasPNG(base,filename){const a=document.createElement('a');a.href=base.toDataURL('image/png');a.download=filename;a.click()}
 $('paintSave').onclick=()=>{
  if(!img){status('先に画像を読み込んでください。');return}
@@ -1112,7 +1204,7 @@ function load(file){
  const url=URL.createObjectURL(file),im=new Image();
  im.onload=()=>{
   img=im;URL.revokeObjectURL(url);
-  paintStrokes=[];paintCurrent=null;paintPointer=null;
+  paintLayers=[{id:1,name:'レイヤー 1',visible:true,strokes:[],redo:[]}];paintLayerNextId=2;paintActiveLayerId=1;paintCurrent=null;paintPointer=null;renderPaintLayerList();redrawPaintStrokes();
   updateSize();
   centerSourceOnWall();
   setMode('aim');
