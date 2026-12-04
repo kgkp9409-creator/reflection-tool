@@ -445,11 +445,11 @@ button, input[type="button"], input[type="submit"], select {
  <div class="paint-row"><label for="paintTool">描画方法</label><select id="paintTool" aria-label="ペイントの描画方法"><option value="free">フリーハンド</option><option value="line">直線補助</option><option value="fill">塗りつぶし</option></select></div>
  <div class="paint-row"><label for="paintSize">太さ <strong id="paintSizeLabel">16px</strong></label><input type="range" id="paintSize" min="1" max="300" step="1" value="16"></div>
  <div class="paint-row"><label for="paintOpacity">透明度 <strong id="paintOpacityLabel">100%</strong></label><input type="range" id="paintOpacity" min="1" max="100" step="1" value="100" aria-label="不透明度"></div>
- <div class="paint-row paint-bottom-buttons"><button type="button" id="paintUndo">1つ戻す</button><button type="button" id="paintClear">全消去</button><button class="primary" type="button" id="paintSave">画像保存</button></div>
+ <div class="paint-row paint-bottom-buttons"><button type="button" id="paintUndo">1つ戻す</button><button type="button" id="paintRedo">やり直し</button><button type="button" id="paintClear">全消去</button><button class="primary" type="button" id="paintSave">画像保存</button></div>
  </div><div class="status" id="status">画像を読み込んでください。</div></aside></main><script>
 (()=>{'use strict';const $=id=>document.getElementById(id),c=$('canvas'),ctx=c.getContext('2d'),viewer=$('viewer');
 const paintCanvas=$('paintCanvas'),paintCtx=paintCanvas.getContext('2d'),canvasStack=$('imageCanvasStack');
-let paintEnabled=false,paintPointer=null,paintStrokes=[],paintCurrent=null;
+let paintEnabled=false,paintPointer=null,paintStrokes=[],paintRedoStrokes=[],paintCurrent=null;
 function updatePaintCanvasSize(){
  const ww=c.width,hh=c.height,sw=c.style.width,sh=c.style.height;
  if(paintCanvas.width!==ww||paintCanvas.height!==hh){paintCanvas.width=ww;paintCanvas.height=hh;redrawPaintStrokes()}
@@ -457,25 +457,10 @@ function updatePaintCanvasSize(){
  canvasStack.style.width=sw;canvasStack.style.height=sh;
 }
 function paintPoint(e){const r=paintCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)*paintCanvas.width/Math.max(1,r.width),y:(e.clientY-r.top)*paintCanvas.height/Math.max(1,r.height)}}
-function paintStroke(stroke){
- paintCtx.save();paintCtx.globalCompositeOperation='source-over';
- paintCtx.globalAlpha=stroke.opacity===undefined?(stroke.highlighter?.27:1):stroke.opacity;
- if(stroke.tool==='fill'){
-  if(stroke.bitmap)paintCtx.drawImage(stroke.bitmap,stroke.x,stroke.y);
-  paintCtx.restore();return;
- }
- const pts=stroke.points;if(!pts||!pts.length){paintCtx.restore();return}
- paintCtx.lineWidth=stroke.size;paintCtx.lineJoin='round';paintCtx.lineCap='round';paintCtx.strokeStyle=stroke.color;paintCtx.fillStyle=stroke.color;
- if(pts.length===1){paintCtx.beginPath();paintCtx.arc(pts[0].x,pts[0].y,stroke.size/2,0,Math.PI*2);paintCtx.fill()}
- else{
-  paintCtx.beginPath();paintCtx.moveTo(pts[0].x,pts[0].y);
-  if(stroke.tool==='line')paintCtx.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);
-  else for(let i=1;i<pts.length;i++)paintCtx.lineTo(pts[i].x,pts[i].y);
-  paintCtx.stroke();
- }
- paintCtx.restore();
-}
-function redrawPaintStrokes(){paintCtx.clearRect(0,0,paintCanvas.width,paintCanvas.height);for(const stroke of paintStrokes)paintStroke(stroke);if(paintCurrent)paintStroke(paintCurrent)}
+function paintStroke(stroke){paintStrokeToContext(paintCtx,stroke,true)}
+function redrawPaintStrokes(){paintCtx.clearRect(0,0,paintCanvas.width,paintCanvas.height);for(const stroke of paintStrokes)paintStroke(stroke);if(paintCurrent)paintStroke(paintCurrent);updatePaintButtons()}
+function updatePaintButtons(){const undo=$('paintUndo'),redo=$('paintRedo');if(undo)undo.disabled=!paintStrokes.length;if(redo)redo.disabled=!paintRedoStrokes.length}
+function commitPaintStroke(stroke){if(!stroke)return;paintStrokes.push(stroke);paintRedoStrokes=[];redrawPaintStrokes()}
 function setPaintEnabled(on){
  paintEnabled=!!on;paintPointer=null;paintCurrent=null;
  canvasStack.classList.toggle('paint-active',paintEnabled);
@@ -494,64 +479,87 @@ $('paintHighlighter').onchange=e=>setOpacity(e.target.checked?27:100);
 $('paintOpacity').oninput=e=>setOpacity(e.target.value);
 // 従来の蛍光モードを初期設定として維持する。
 setOpacity($('paintHighlighter').checked?27:100);
+updatePaintButtons();
 
 // 同じ色が連続する領域を塗る。計算はタップ時1回だけ行い、
 // 結果は小さく切り出したCanvasとして保存して再描画時の再計算を避ける。
 function paintFloodFill(point,color,opacity){
  const w=paintCanvas.width,h=paintCanvas.height;
- if(!img||w<1||h<1)return;
+ if(!w||!h)return;
  const sx=Math.floor(point.x),sy=Math.floor(point.y);
  if(sx<0||sy<0||sx>=w||sy>=h)return;
- const base=document.createElement('canvas');base.width=w;base.height=h;
- const baseCtx=base.getContext('2d',{willReadFrequently:true});
- baseCtx.drawImage(img,0,0,w,h);
- baseCtx.drawImage(paintCanvas,0,0);
- let original;
- try{original=baseCtx.getImageData(0,0,w,h).data}
- catch(err){status('画像の画素情報を取得できません。');return}
- const seed=(sy*w+sx)*4,rr=original[seed],gg=original[seed+1],bb=original[seed+2];
- const tolerance=30;
- const matches=i=>Math.abs(original[i*4]-rr)<=tolerance&&Math.abs(original[i*4+1]-gg)<=tolerance&&Math.abs(original[i*4+2]-bb)<=tolerance;
+ const maskCanvas=document.createElement('canvas');
+ maskCanvas.width=w;maskCanvas.height=h;
+ const maskCtx=maskCanvas.getContext('2d',{willReadFrequently:true});
+ for(const stroke of paintStrokes)paintStrokeToContext(maskCtx,stroke,false);
+ let imageData;
+ try{imageData=maskCtx.getImageData(0,0,w,h)}
+ catch(err){status('ペイントの画素情報を取得できません。');return}
+ const data=imageData.data;
+ const barrierThreshold=20;
+ const idx=(x,y)=>(y*w+x)*4;
+ if(data[idx(sx,sy)+3]>barrierThreshold){status('線の上では塗りつぶせません。');return}
  const visited=new Uint8Array(w*h);
- const pixels=new Uint8ClampedArray(w*h*4);
- const rgb=[parseInt(color.slice(1,3),16),parseInt(color.slice(3,5),16),parseInt(color.slice(5,7),16)];
- let minX=w,maxX=-1,minY=h,maxY=-1,count=0;
+ const fillMask=new Uint8Array(w*h);
  const stack=[sy*w+sx];
+ let minX=w,maxX=-1,minY=h,maxY=-1,count=0,touchesEdge=false;
  while(stack.length){
   const at=stack.pop();
-  if(visited[at]||!matches(at))continue;
-  const y=Math.floor(at/w),x=at-y*w;
-  let left=x,right=x;
-  while(left>0&&!visited[y*w+left-1]&&matches(y*w+left-1))left--;
-  while(right+1<w&&!visited[y*w+right+1]&&matches(y*w+right+1))right++;
-  for(let xx=left;xx<=right;xx++){
-   const i=y*w+xx,off=i*4;
-   visited[i]=1;pixels[off]=rgb[0];pixels[off+1]=rgb[1];pixels[off+2]=rgb[2];pixels[off+3]=255;count++;
-  }
-  if(left<minX)minX=left;if(right>maxX)maxX=right;
-  if(y<minY)minY=y;if(y>maxY)maxY=y;
-  for(const ny of [y-1,y+1]){
-   if(ny<0||ny>=h)continue;
-   let inside=false;
-   for(let xx=left;xx<=right;xx++){
-    const ni=ny*w+xx;
-    if(!visited[ni]&&matches(ni)){if(!inside){stack.push(ni);inside=true}}
-    else inside=false;
-   }
-  }
+  if(visited[at])continue;
+  visited[at]=1;
+  const y=(at/w)|0,x=at-y*w;
+  if(data[idx(x,y)+3]>barrierThreshold)continue;
+  fillMask[at]=1;count++;
+  if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
+  if(x===0||y===0||x===w-1||y===h-1)touchesEdge=true;
+  if(x>0)stack.push(at-1);
+  if(x+1<w)stack.push(at+1);
+  if(y>0)stack.push(at-w);
+  if(y+1<h)stack.push(at+w);
  }
- if(!count)return;
+ if(!count){status('塗りつぶせる領域がありません。');return}
+ if(touchesEdge){status('囲まれた領域ではないため塗りつぶしません。');return}
  const cropped=document.createElement('canvas');
  cropped.width=maxX-minX+1;cropped.height=maxY-minY+1;
- const data=cropped.getContext('2d').createImageData(cropped.width,cropped.height);
- const stride=cropped.width*4;
- for(let y=0;y<cropped.height;y++){
-  const first=((minY+y)*w+minX)*4;
-  data.data.set(pixels.subarray(first,first+stride),y*stride);
+ const croppedCtx=cropped.getContext('2d');
+ const fillImage=croppedCtx.createImageData(cropped.width,cropped.height);
+ const rgb=[parseInt(color.slice(1,3),16),parseInt(color.slice(3,5),16),parseInt(color.slice(5,7),16)];
+ for(let y=minY;y<=maxY;y++){
+  for(let x=minX;x<=maxX;x++){
+   const flat=y*w+x;
+   if(!fillMask[flat])continue;
+   const off=((y-minY)*cropped.width+(x-minX))*4;
+   fillImage.data[off]=rgb[0];
+   fillImage.data[off+1]=rgb[1];
+   fillImage.data[off+2]=rgb[2];
+   fillImage.data[off+3]=255;
+  }
  }
- cropped.getContext('2d').putImageData(data,0,0);
- paintStrokes.push({tool:'fill',bitmap:cropped,x:minX,y:minY,opacity});
- redrawPaintStrokes();
+ croppedCtx.putImageData(fillImage,0,0);
+ commitPaintStroke({tool:'fill',bitmap:cropped,x:minX,y:minY,opacity});
+}
+function paintStrokeToContext(ctx,stroke,includeOpacity=true){
+ ctx.save();
+ ctx.globalCompositeOperation='source-over';
+ ctx.globalAlpha=includeOpacity?(stroke.opacity===undefined?(stroke.highlighter?.27:1):stroke.opacity):1;
+ if(stroke.tool==='fill'){
+  if(stroke.bitmap)ctx.drawImage(stroke.bitmap,stroke.x,stroke.y);
+  ctx.restore();return;
+ }
+ const pts=stroke.points;
+ if(!pts||!pts.length){ctx.restore();return}
+ ctx.lineWidth=stroke.size;
+ ctx.lineJoin='round';
+ ctx.lineCap='round';
+ ctx.strokeStyle=stroke.color;
+ ctx.fillStyle=stroke.color;
+ if(pts.length===1){
+  ctx.beginPath();ctx.arc(pts[0].x,pts[0].y,stroke.size/2,0,Math.PI*2);ctx.fill();ctx.restore();return;
+ }
+ ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+ if(stroke.tool==='line')ctx.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);
+ else for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);
+ ctx.stroke();ctx.restore();
 }
 paintCanvas.addEventListener('pointerdown',e=>{
  if(!paintEnabled||!img||paintPointer!==null)return;
@@ -584,14 +592,14 @@ function finishPaintStroke(e){
    if(paintCurrent.points.length===1)paintCurrent.points.push(p);
    else paintCurrent.points[1]=p;
   }
-  paintStrokes.push(paintCurrent);paintCurrent=null;
-  redrawPaintStrokes();
+  commitPaintStroke(paintCurrent);paintCurrent=null;
  }
  paintPointer=null;
 }
 paintCanvas.addEventListener('pointerup',finishPaintStroke);paintCanvas.addEventListener('pointercancel',finishPaintStroke);
-$('paintUndo').onclick=()=>{paintStrokes.pop();redrawPaintStrokes()};
-$('paintClear').onclick=()=>{if(!paintStrokes.length)return;if(!confirm('ペイントをすべて消去しますか？'))return;paintStrokes=[];paintCurrent=null;redrawPaintStrokes()};
+$('paintUndo').onclick=()=>{if(!paintStrokes.length)return;paintRedoStrokes.push(paintStrokes.pop());paintCurrent=null;redrawPaintStrokes()};
+$('paintRedo').onclick=()=>{if(!paintRedoStrokes.length)return;paintStrokes.push(paintRedoStrokes.pop());paintCurrent=null;redrawPaintStrokes()};
+$('paintClear').onclick=()=>{if(!paintStrokes.length)return;if(!confirm('ペイントをすべて消去しますか？'))return;paintStrokes=[];paintRedoStrokes=[];paintCurrent=null;redrawPaintStrokes()};
 function saveCanvasPNG(base,filename){const a=document.createElement('a');a.href=base.toDataURL('image/png');a.download=filename;a.click()}
 $('paintSave').onclick=()=>{
  if(!img){status('先に画像を読み込んでください。');return}
