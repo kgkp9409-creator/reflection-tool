@@ -433,7 +433,7 @@ button, input[type="button"], input[type="submit"], select {
  <div class="paint-row"><button id="paintToggle" type="button" aria-pressed="false">ペイント OFF</button>
  <label class="paint-color-label">色 <input type="color" id="paintColor" value="#ffff00" aria-label="マーカーの色"></label>
  <label class="paint-marker-label"><input type="checkbox" id="paintHighlighter" checked> 蛍光</label></div>
- <div class="paint-row"><label for="paintSize">太さ <strong id="paintSizeLabel">16px</strong></label><input type="range" id="paintSize" min="1" max="60" step="1" value="16"></div>
+ <div class="paint-row"><label for="paintSize">太さ <strong id="paintSizeLabel">16px</strong></label><input type="range" id="paintSize" min="1" max="300" step="1" value="16"></div>
  <div class="paint-row paint-bottom-buttons"><button type="button" id="paintUndo">1つ戻す</button><button type="button" id="paintClear">全消去</button><button class="primary" type="button" id="paintSave">画像保存</button></div>
  </div><div class="status" id="status">画像を読み込んでください。</div></aside></main><script>
 (()=>{'use strict';const $=id=>document.getElementById(id),c=$('canvas'),ctx=c.getContext('2d'),viewer=$('viewer');
