@@ -367,7 +367,7 @@ button, input[type="button"], input[type="submit"], select {
 #paintSize{flex:1;min-width:0;width:100%}
 #paintGroup .paint-marker-label input{accent-color:#facc15}
 #paintGroup #paintToggle.active{background:#176e50;border-color:#45d59a}
-</style></head><body><main class="layout"><section class="viewer" id="viewer"><div id="imageCanvasStack"><canvas height="700" id="canvas" width="500"></canvas><canvas height="700" id="paintCanvas" width="500" aria-label="ペイント用レイヤー"></canvas></div></section><div id="panelDivider" class="panel-divider" role="separator" aria-label="画像表示と操作パネルの幅を変更" aria-orientation="vertical" tabindex="0" title="左右にドラッグして幅を変更（ダブルクリックで初期値に戻す）"></div><aside class="sidebar"><div class="quick-actions"><button class="aim-top-button" data-mode="aim" id="aim">角度をドラッグ</button><button id="paste">クリップボード</button></div><div class="group compact-control-row"><div class="angle-compact"><div class="angle-readouts" aria-label="現在の角度とX軸・Y軸反転した角度"><span class="value" id="angleLabel">45.00°</span><span class="axis-angle">X軸 <b id="angleMirrorX">315.00°</b></span><span class="axis-angle">Y軸 <b id="angleMirrorY">135.00°</b></span><span class="vector-ratio" id="angleVectorRatio" aria-label="進行方向の横対縦の比">横:縦 1.000:1.000</span></div><div class="compact-buttons"><button data-step="-0.05">−0.05°</button><button data-step="0.05">＋0.05°</button></div></div><div class="distance-compact"><div class="compact-bounce-label">移動距離 <input aria-label="本体の移動距離（縦壁何本分）" id="mainDistance" min="0.1" max="20" step="0.1" type="number" value="5.0"><span class="unit">本</span></div><input id="mainDistanceRange" type="range" min="0.1" max="20" step="0.1" value="5" aria-label="本体の移動距離をスライダーで設定"><div class="compact-buttons"><button id="mainDistanceMinus" aria-label="移動距離を0.1減らす">−0.1</button><button id="mainDistancePlus" aria-label="移動距離を0.1増やす">＋0.1</button></div></div></div><input accept="image/*" id="file" type="file" hidden/><div class="group" id="shapeGroup">
+</style><style>.bulk-preset-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.bulk-preset-buttons button{min-width:0;font-size:11px;padding:5px 3px;white-space:normal}</style></head><body><main class="layout"><section class="viewer" id="viewer"><div id="imageCanvasStack"><canvas height="700" id="canvas" width="500"></canvas><canvas height="700" id="paintCanvas" width="500" aria-label="ペイント用レイヤー"></canvas></div></section><div id="panelDivider" class="panel-divider" role="separator" aria-label="画像表示と操作パネルの幅を変更" aria-orientation="vertical" tabindex="0" title="左右にドラッグして幅を変更（ダブルクリックで初期値に戻す）"></div><aside class="sidebar"><div class="quick-actions"><button class="aim-top-button" data-mode="aim" id="aim">角度をドラッグ</button><button id="paste">クリップボード</button></div><div class="group compact-control-row"><div class="angle-compact"><div class="angle-readouts" aria-label="現在の角度とX軸・Y軸反転した角度"><span class="value" id="angleLabel">45.00°</span><span class="axis-angle">X軸 <b id="angleMirrorX">315.00°</b></span><span class="axis-angle">Y軸 <b id="angleMirrorY">135.00°</b></span><span class="vector-ratio" id="angleVectorRatio" aria-label="進行方向の横対縦の比">横:縦 1.000:1.000</span></div><div class="compact-buttons"><button data-step="-0.05">−0.05°</button><button data-step="0.05">＋0.05°</button></div></div><div class="distance-compact"><div class="compact-bounce-label">移動距離 <input aria-label="本体の移動距離（縦壁何本分）" id="mainDistance" min="0.1" max="20" step="0.1" type="number" value="5.0"><span class="unit">本</span></div><input id="mainDistanceRange" type="range" min="0.1" max="20" step="0.1" value="5" aria-label="本体の移動距離をスライダーで設定"><div class="compact-buttons"><button id="mainDistanceMinus" aria-label="移動距離を0.1減らす">−0.1</button><button id="mainDistancePlus" aria-label="移動距離を0.1増やす">＋0.1</button></div></div></div><input accept="image/*" id="file" type="file" hidden/><div class="group" id="shapeGroup">
 <label>障害物（円・長方形・ブロック）</label>
 <div class="shape-controls">
 <button type="button" data-mode="shape-select" id="shapeSelect">選択・移動</button>
@@ -416,6 +416,11 @@ button, input[type="button"], input[type="submit"], select {
  <div class="layout-presets">
   <button id="layoutPresetImport" type="button">JSONを読み込む</button>
   <input id="layoutPresetImportFile" type="file" accept=".json,application/json" style="display:none">
+ </div>
+ <div class="layout-presets bulk-preset-buttons">
+  <button id="layoutPresetsExportAll" type="button">全プリセット一括保存</button>
+  <button id="layoutPresetsImportAll" type="button">全プリセット一括読込</button>
+  <input id="layoutPresetsImportAllFile" type="file" accept=".json,application/json" style="display:none">
  </div>
  
 </div>
@@ -1777,6 +1782,70 @@ $('layoutPresetExport').onclick=()=>{
   status('JSONを書き出しました：'+link.download);
  }catch(e){status('書き出しできません：'+e.message)}
 };
+// クエスト／ステージ／フェーズを横断して全プリセットを一括共有する。
+const BULK_LAYOUT_FORMAT='reflection-layout-presets-collection',BULK_LAYOUT_VERSION=1;
+function downloadLayoutsJson(data,fileName){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+$('layoutPresetsExportAll').onclick=()=>{
+ try{
+  const entries=Object.values(layoutPresets).map(item=>{
+   const v=validatedLayout(item);
+   return {...item,name:v.name,stage:v.stage,phase:v.phase};
+  }).sort((a,b)=>a.name.localeCompare(b.name,'ja')||a.stage-b.stage||a.phase-b.phase);
+  if(!entries.length){status('保存済みのプリセットがありません。');return}
+  downloadLayoutsJson({format:BULK_LAYOUT_FORMAT,version:BULK_LAYOUT_VERSION,
+   exportedAt:new Date().toISOString(),presets:entries},'reflection_all_presets.json');
+  status(entries.length+'件のプリセットを一括書き出ししました。');
+ }catch(err){status('一括書き出しエラー：'+err.message)}
+};
+$('layoutPresetsImportAll').onclick=()=>$('layoutPresetsImportAllFile').click();
+$('layoutPresetsImportAllFile').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  if(file.size>15*1024*1024)throw Error('ファイルが大きすぎます（最大15MB）。');
+  const raw=JSON.parse(await file.text());
+  if(!raw||raw.format!==BULK_LAYOUT_FORMAT||raw.version!==BULK_LAYOUT_VERSION||
+     !Array.isArray(raw.presets)||raw.presets.length>2000)
+   throw Error('一括保存用のJSONではありません。');
+  if(raw.presets.length===0){status('JSONにプリセットがありません。');return}
+  const incoming=new Map();
+  for(const item of raw.presets){
+   const v=validatedLayout(item);
+   const key=presetStorageKey(v.name,v.stage,v.phase);
+   if(incoming.has(key))throw Error('ファイル内に同じクエスト・ステージ・フェーズが重複しています。');
+   incoming.set(key,{format:'reflection-wall-relative-layout',version:1,
+    name:v.name,stage:v.stage,phase:v.phase,savedAt:item.savedAt||new Date().toISOString(),
+    shapes:v.shapes,lines:v.lines,visionBase:v.visionBase});
+  }
+  const conflicts=[...incoming.keys()].filter(key=>Object.prototype.hasOwnProperty.call(layoutPresets,key));
+  const unique=incoming.size-conflicts.length;
+  let overwrite=false;
+  if(conflicts.length){
+   overwrite=confirm('一括読込：'+incoming.size+'件（新規'+unique+'件、同名・同ステージ・同フェーズ'+conflicts.length+'件）。\nOK：重複分を上書きして取り込む\nキャンセル：重複分はスキップして新規分だけ取り込む');
+  }else if(!confirm(incoming.size+'件のプリセットを追加しますか？'))return;
+  const merged={...layoutPresets};let added=0,replaced=0,skipped=0;
+  for(const [key,item] of incoming){
+   if(Object.prototype.hasOwnProperty.call(merged,key)){
+    if(!overwrite){skipped++;continue}
+    replaced++;
+   }else added++;
+   merged[key]=item;
+  }
+  if(added+replaced===0){status('取り込む新しいプリセットはありませんでした。');return}
+  // 保存成功後にだけメモリ内データを置き換える（容量不足でも元データを守る）。
+  try{localStorage.setItem(LAYOUT_PRESETS_KEY,JSON.stringify(merged))}
+  catch(err){throw Error('保存容量が不足しています。元のプリセットは変更していません。')}
+  layoutPresets=merged;
+  refreshLayoutPresetList('');
+  status('一括読込完了：新規'+added+'件・上書き'+replaced+'件・スキップ'+skipped+'件。');
+ }catch(err){status('一括読込エラー：'+err.message)}
+ finally{e.target.value=''}
+});
+
 $('layoutPresetImport').onclick=()=>$('layoutPresetImportFile').click();
 $('layoutPresetImportFile').addEventListener('change',async e=>{
  const file=e.target.files?.[0];if(!file)return;
