@@ -367,6 +367,10 @@ button, input[type="button"], input[type="submit"], select {
 #paintSize{flex:1;min-width:0;width:100%}
 #paintGroup .paint-marker-label input{accent-color:#facc15}
 #paintGroup #paintToggle.active{background:#176e50;border-color:#45d59a}
+#paintGroup #paintTool{background:#111c2d;border:1px solid #64748b;color:#fff;border-radius:5px;min-width:0;flex:1;padding:5px;font-size:12px;max-width:260px}
+#paintOpacity{flex:1;min-width:0;width:100%}
+#paintGroup #paintOpacityLabel{font-variant-numeric:tabular-nums}
+#paintGroup #paintTool:focus-visible{outline:2px solid #66b6ff}
 </style><style>.bulk-preset-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.bulk-preset-buttons button{min-width:0;font-size:11px;padding:5px 3px;white-space:normal}</style></head><body><main class="layout"><section class="viewer" id="viewer"><div id="imageCanvasStack"><canvas height="700" id="canvas" width="500"></canvas><canvas height="700" id="paintCanvas" width="500" aria-label="ペイント用レイヤー"></canvas></div></section><div id="panelDivider" class="panel-divider" role="separator" aria-label="画像表示と操作パネルの幅を変更" aria-orientation="vertical" tabindex="0" title="左右にドラッグして幅を変更（ダブルクリックで初期値に戻す）"></div><aside class="sidebar"><div class="quick-actions"><button class="aim-top-button" data-mode="aim" id="aim">角度をドラッグ</button><button id="paste">クリップボード</button></div><div class="group compact-control-row"><div class="angle-compact"><div class="angle-readouts" aria-label="現在の角度とX軸・Y軸反転した角度"><span class="value" id="angleLabel">45.00°</span><span class="axis-angle">X軸 <b id="angleMirrorX">315.00°</b></span><span class="axis-angle">Y軸 <b id="angleMirrorY">135.00°</b></span><span class="vector-ratio" id="angleVectorRatio" aria-label="進行方向の横対縦の比">横:縦 1.000:1.000</span></div><div class="compact-buttons"><button data-step="-0.05">−0.05°</button><button data-step="0.05">＋0.05°</button></div></div><div class="distance-compact"><div class="compact-bounce-label">移動距離 <input aria-label="本体の移動距離（縦壁何本分）" id="mainDistance" min="0.1" max="20" step="0.1" type="number" value="5.0"><span class="unit">本</span></div><input id="mainDistanceRange" type="range" min="0.1" max="20" step="0.1" value="5" aria-label="本体の移動距離をスライダーで設定"><div class="compact-buttons"><button id="mainDistanceMinus" aria-label="移動距離を0.1減らす">−0.1</button><button id="mainDistancePlus" aria-label="移動距離を0.1増やす">＋0.1</button></div></div></div><input accept="image/*" id="file" type="file" hidden/><div class="group" id="shapeGroup">
 <label>障害物（円・長方形・ブロック）</label>
 <div class="shape-controls">
@@ -438,7 +442,9 @@ button, input[type="button"], input[type="submit"], select {
  <div class="paint-row"><button id="paintToggle" type="button" aria-pressed="false">ペイント OFF</button>
  <label class="paint-color-label">色 <input type="color" id="paintColor" value="#ffff00" aria-label="マーカーの色"></label>
  <label class="paint-marker-label"><input type="checkbox" id="paintHighlighter" checked> 蛍光</label></div>
+ <div class="paint-row"><label for="paintTool">描画方法</label><select id="paintTool" aria-label="ペイントの描画方法"><option value="free">フリーハンド</option><option value="line">直線補助</option><option value="fill">塗りつぶし</option></select></div>
  <div class="paint-row"><label for="paintSize">太さ <strong id="paintSizeLabel">16px</strong></label><input type="range" id="paintSize" min="1" max="300" step="1" value="16"></div>
+ <div class="paint-row"><label for="paintOpacity">透明度 <strong id="paintOpacityLabel">100%</strong></label><input type="range" id="paintOpacity" min="1" max="100" step="1" value="100" aria-label="不透明度"></div>
  <div class="paint-row paint-bottom-buttons"><button type="button" id="paintUndo">1つ戻す</button><button type="button" id="paintClear">全消去</button><button class="primary" type="button" id="paintSave">画像保存</button></div>
  </div><div class="status" id="status">画像を読み込んでください。</div></aside></main><script>
 (()=>{'use strict';const $=id=>document.getElementById(id),c=$('canvas'),ctx=c.getContext('2d'),viewer=$('viewer');
@@ -452,12 +458,21 @@ function updatePaintCanvasSize(){
 }
 function paintPoint(e){const r=paintCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)*paintCanvas.width/Math.max(1,r.width),y:(e.clientY-r.top)*paintCanvas.height/Math.max(1,r.height)}}
 function paintStroke(stroke){
- const pts=stroke.points;if(!pts.length)return;
  paintCtx.save();paintCtx.globalCompositeOperation='source-over';
- paintCtx.globalAlpha=stroke.highlighter?.27:1;
+ paintCtx.globalAlpha=stroke.opacity===undefined?(stroke.highlighter?.27:1):stroke.opacity;
+ if(stroke.tool==='fill'){
+  if(stroke.bitmap)paintCtx.drawImage(stroke.bitmap,stroke.x,stroke.y);
+  paintCtx.restore();return;
+ }
+ const pts=stroke.points;if(!pts||!pts.length){paintCtx.restore();return}
  paintCtx.lineWidth=stroke.size;paintCtx.lineJoin='round';paintCtx.lineCap='round';paintCtx.strokeStyle=stroke.color;paintCtx.fillStyle=stroke.color;
  if(pts.length===1){paintCtx.beginPath();paintCtx.arc(pts[0].x,pts[0].y,stroke.size/2,0,Math.PI*2);paintCtx.fill()}
- else{paintCtx.beginPath();paintCtx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)paintCtx.lineTo(pts[i].x,pts[i].y);paintCtx.stroke()}
+ else{
+  paintCtx.beginPath();paintCtx.moveTo(pts[0].x,pts[0].y);
+  if(stroke.tool==='line')paintCtx.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);
+  else for(let i=1;i<pts.length;i++)paintCtx.lineTo(pts[i].x,pts[i].y);
+  paintCtx.stroke();
+ }
  paintCtx.restore();
 }
 function redrawPaintStrokes(){paintCtx.clearRect(0,0,paintCanvas.width,paintCanvas.height);for(const stroke of paintStrokes)paintStroke(stroke);if(paintCurrent)paintStroke(paintCurrent)}
@@ -468,20 +483,112 @@ function setPaintEnabled(on){
  $('paintToggle').textContent=paintEnabled?'ペイント ON':'ペイント OFF';
  $('paintToggle').setAttribute('aria-pressed',String(paintEnabled));
 }
+function setOpacity(value){
+ const v=Math.max(1,Math.min(100,Number(value)||1));
+ $('paintOpacity').value=String(v);$('paintOpacityLabel').textContent=v+'%';
+ $('paintHighlighter').checked=v===27;
+}
 $('paintToggle').onclick=()=>setPaintEnabled(!paintEnabled);
 $('paintSize').oninput=e=>$('paintSizeLabel').textContent=e.target.value+'px';
+$('paintHighlighter').onchange=e=>setOpacity(e.target.checked?27:100);
+$('paintOpacity').oninput=e=>setOpacity(e.target.value);
+// 従来の蛍光モードを初期設定として維持する。
+setOpacity($('paintHighlighter').checked?27:100);
+
+// 同じ色が連続する領域を塗る。計算はタップ時1回だけ行い、
+// 結果は小さく切り出したCanvasとして保存して再描画時の再計算を避ける。
+function paintFloodFill(point,color,opacity){
+ const w=paintCanvas.width,h=paintCanvas.height;
+ if(!img||w<1||h<1)return;
+ const sx=Math.floor(point.x),sy=Math.floor(point.y);
+ if(sx<0||sy<0||sx>=w||sy>=h)return;
+ const base=document.createElement('canvas');base.width=w;base.height=h;
+ const baseCtx=base.getContext('2d',{willReadFrequently:true});
+ baseCtx.drawImage(img,0,0,w,h);
+ baseCtx.drawImage(paintCanvas,0,0);
+ let original;
+ try{original=baseCtx.getImageData(0,0,w,h).data}
+ catch(err){status('画像の画素情報を取得できません。');return}
+ const seed=(sy*w+sx)*4,rr=original[seed],gg=original[seed+1],bb=original[seed+2];
+ const tolerance=30;
+ const matches=i=>Math.abs(original[i*4]-rr)<=tolerance&&Math.abs(original[i*4+1]-gg)<=tolerance&&Math.abs(original[i*4+2]-bb)<=tolerance;
+ const visited=new Uint8Array(w*h);
+ const pixels=new Uint8ClampedArray(w*h*4);
+ const rgb=[parseInt(color.slice(1,3),16),parseInt(color.slice(3,5),16),parseInt(color.slice(5,7),16)];
+ let minX=w,maxX=-1,minY=h,maxY=-1,count=0;
+ const stack=[sy*w+sx];
+ while(stack.length){
+  const at=stack.pop();
+  if(visited[at]||!matches(at))continue;
+  const y=Math.floor(at/w),x=at-y*w;
+  let left=x,right=x;
+  while(left>0&&!visited[y*w+left-1]&&matches(y*w+left-1))left--;
+  while(right+1<w&&!visited[y*w+right+1]&&matches(y*w+right+1))right++;
+  for(let xx=left;xx<=right;xx++){
+   const i=y*w+xx,off=i*4;
+   visited[i]=1;pixels[off]=rgb[0];pixels[off+1]=rgb[1];pixels[off+2]=rgb[2];pixels[off+3]=255;count++;
+  }
+  if(left<minX)minX=left;if(right>maxX)maxX=right;
+  if(y<minY)minY=y;if(y>maxY)maxY=y;
+  for(const ny of [y-1,y+1]){
+   if(ny<0||ny>=h)continue;
+   let inside=false;
+   for(let xx=left;xx<=right;xx++){
+    const ni=ny*w+xx;
+    if(!visited[ni]&&matches(ni)){if(!inside){stack.push(ni);inside=true}}
+    else inside=false;
+   }
+  }
+ }
+ if(!count)return;
+ const cropped=document.createElement('canvas');
+ cropped.width=maxX-minX+1;cropped.height=maxY-minY+1;
+ const data=cropped.getContext('2d').createImageData(cropped.width,cropped.height);
+ const stride=cropped.width*4;
+ for(let y=0;y<cropped.height;y++){
+  const first=((minY+y)*w+minX)*4;
+  data.data.set(pixels.subarray(first,first+stride),y*stride);
+ }
+ cropped.getContext('2d').putImageData(data,0,0);
+ paintStrokes.push({tool:'fill',bitmap:cropped,x:minX,y:minY,opacity});
+ redrawPaintStrokes();
+}
 paintCanvas.addEventListener('pointerdown',e=>{
  if(!paintEnabled||!img||paintPointer!==null)return;
  if(e.pointerType==='touch'&&!e.isPrimary)return;
  e.preventDefault();paintPointer=e.pointerId;paintCanvas.setPointerCapture(e.pointerId);
- paintCurrent={color:$('paintColor').value,highlighter:$('paintHighlighter').checked,size:Number($('paintSize').value),points:[paintPoint(e)]};redrawPaintStrokes();
+ const tool=$('paintTool').value,color=$('paintColor').value,opacity=Number($('paintOpacity').value)/100;
+ if(tool==='fill'){
+  // 同期処理中にイベントが重複しないようキャプチャ解除はpointerupで行う。
+  paintFloodFill(paintPoint(e),color,opacity);
+  return;
+ }
+ paintCurrent={tool,color,opacity,size:Number($('paintSize').value),points:[paintPoint(e)]};
+ redrawPaintStrokes();
 });
 paintCanvas.addEventListener('pointermove',e=>{
  if(e.pointerId!==paintPointer||!paintCurrent)return;
  e.preventDefault();const p=paintPoint(e),arr=paintCurrent.points,last=arr[arr.length-1];
+ if(paintCurrent.tool==='line'){
+  if(arr.length===1)arr.push(p);else arr[1]=p;
+  redrawPaintStrokes();return;
+ }
  if(Math.hypot(p.x-last.x,p.y-last.y)>=.6){arr.push(p);redrawPaintStrokes()}
 });
-function finishPaintStroke(e){if(e.pointerId!==paintPointer)return;e.preventDefault();if(paintCurrent){paintStrokes.push(paintCurrent);paintCurrent=null;}paintPointer=null;}
+function finishPaintStroke(e){
+ if(e.pointerId!==paintPointer)return;
+ e.preventDefault();
+ if(paintCurrent){
+  if(paintCurrent.tool==='line'){
+   const p=paintPoint(e);
+   if(paintCurrent.points.length===1)paintCurrent.points.push(p);
+   else paintCurrent.points[1]=p;
+  }
+  paintStrokes.push(paintCurrent);paintCurrent=null;
+  redrawPaintStrokes();
+ }
+ paintPointer=null;
+}
 paintCanvas.addEventListener('pointerup',finishPaintStroke);paintCanvas.addEventListener('pointercancel',finishPaintStroke);
 $('paintUndo').onclick=()=>{paintStrokes.pop();redrawPaintStrokes()};
 $('paintClear').onclick=()=>{if(!paintStrokes.length)return;if(!confirm('ペイントをすべて消去しますか？'))return;paintStrokes=[];paintCurrent=null;redrawPaintStrokes()};
@@ -1332,14 +1439,14 @@ c.addEventListener('pointerdown',e=>{
  const p=point(e);
  if(mode==='trigger-add'){
   if(trigger.bases.length>=MAX_VISION_BASES){status('ビジョンベースは最大40個までです。');return;}
-  const q=triggerWallPos(p);
+  const q=triggerWallPos(e.pointerType==='touch'?sourceOffsetPoint(e):p);
   visionDraft={cx:q.x,cy:q.y,diameter:.13};
   drag='trigger-add';c.setPointerCapture(e.pointerId);draw();return;
  }
  if(mode==='trigger-circle'){
   selectedVisionBase=visionBaseAt(p);triggerUI();
   if(selectedVisionBase>=0){
-   const q=triggerWallPos(p),base=trigger.bases[selectedVisionBase];
+   const q=triggerWallPos(e.pointerType==='touch'?sourceOffsetPoint(e):p),base=trigger.bases[selectedVisionBase];
    visionDragStart={x:q.x,y:q.y,cx:base.cx,cy:base.cy};
    drag='trigger-circle';c.setPointerCapture(e.pointerId);
   }else drag=null;
@@ -1362,7 +1469,7 @@ c.addEventListener('pointerdown',e=>{
  if(sourceDistance<=sourceHitRadius){drag='source';sourceFingerOffset=e.pointerType==='touch';c.setPointerCapture(e.pointerId);if(sourceFingerOffset){movePoint(sourceOffsetPoint(e))}else{movePoint(p)}return}
  if(mode==='obstacle-horizontal'||mode==='obstacle-vertical'){
    // 指を離すまでは仮置き（白い破線）のみ。二本指操作時はキャンセルする。
-   drag='obstacle';obstacleHover=p;c.setPointerCapture(e.pointerId);draw();return;
+   drag='obstacle';obstacleHover=e.pointerType==='touch'?sourceOffsetPoint(e):p;c.setPointerCapture(e.pointerId);draw();return;
  }
  drag='aim';aimStart=p;aimPointer=p;c.setPointerCapture(e.pointerId);draw();return;
 });
@@ -1375,9 +1482,9 @@ c.addEventListener('pointermove',e=>{
    if(suppressTouch)return;
  }
  if(drag==='trigger-add'&&visionDraft){
-  const p=triggerWallPos(point(e));visionDraft.cx=p.x;visionDraft.cy=p.y;draw();
+  const p=triggerWallPos(e.pointerType==='touch'?sourceOffsetPoint(e):point(e));visionDraft.cx=p.x;visionDraft.cy=p.y;draw();
  }else if(drag==='trigger-circle'&&selectedVisionBase>=0&&visionDragStart){
-  const p=triggerWallPos(point(e)),base=trigger.bases[selectedVisionBase];
+  const p=triggerWallPos(e.pointerType==='touch'?sourceOffsetPoint(e):point(e)),base=trigger.bases[selectedVisionBase];
   base.cx=visionDragStart.cx+p.x-visionDragStart.x;
   base.cy=visionDragStart.cy+p.y-visionDragStart.y;
   draw();
@@ -1386,8 +1493,8 @@ c.addEventListener('pointermove',e=>{
  }else if(drag==='shape-move'&&selectedShape>=0){
   const p=point(e),sh=shapes[selectedShape];
   moveShapeWithoutMarkerOverlap(sh,shapeLast.x+p.x-shapePointer.x,shapeLast.y+p.y-shapePointer.y);draw();
- }else if(drag==='obstacle'){obstacleHover=point(e);draw()}
- else if((mode==='obstacle-horizontal'||mode==='obstacle-vertical')&&!drag){obstacleHover=point(e);draw()}
+ }else if(drag==='obstacle'){obstacleHover=e.pointerType==='touch'?sourceOffsetPoint(e):point(e);draw()}
+ else if((mode==='obstacle-horizontal'||mode==='obstacle-vertical')&&!drag){obstacleHover=e.pointerType==='touch'?sourceOffsetPoint(e):point(e);draw()}
  else if(drag==='aim')updateAim(point(e));else if(drag)movePoint(drag==='source'&&sourceFingerOffset?sourceOffsetPoint(e):point(e));
 });
 // PC: 円・長方形の上でホイールを回すとサイズを調整する。
@@ -1448,12 +1555,12 @@ function endPointer(e){if(e.pointerType==='touch'){
   preTouch=null;
  }
  // 最終的な指の位置を反映してから確定する。
- if(drag==='obstacle'&&e.type==='pointerup')obstacleHover=point(e);
+ if(drag==='obstacle'&&e.type==='pointerup')obstacleHover=e.pointerType==='touch'?sourceOffsetPoint(e):point(e);
  if(e.type==='pointerup'&&drag==='trigger-add'&&visionDraft){
   const p=triggerWallPos(point(e));visionDraft.cx=p.x;visionDraft.cy=p.y;
  }
  if(e.type==='pointerup'&&drag==='trigger-circle'&&selectedVisionBase>=0&&visionDragStart){
-  const p=triggerWallPos(point(e)),base=trigger.bases[selectedVisionBase];
+  const p=triggerWallPos(e.pointerType==='touch'?sourceOffsetPoint(e):point(e)),base=trigger.bases[selectedVisionBase];
   base.cx=visionDragStart.cx+p.x-visionDragStart.x;
   base.cy=visionDragStart.cy+p.y-visionDragStart.y;
  }
