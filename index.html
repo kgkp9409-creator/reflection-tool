@@ -371,7 +371,30 @@ button, input[type="button"], input[type="submit"], select {
 #paintOpacity{flex:1;min-width:0;width:100%}
 #paintGroup #paintOpacityLabel{font-variant-numeric:tabular-nums}
 #paintGroup #paintTool:focus-visible{outline:2px solid #66b6ff}
-</style><style>.bulk-preset-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.bulk-preset-buttons button{min-width:0;font-size:11px;padding:5px 3px;white-space:normal}</style></head><body><main class="layout"><section class="viewer" id="viewer"><div id="imageCanvasStack"><canvas height="700" id="canvas" width="500"></canvas><canvas height="700" id="paintCanvas" width="500" aria-label="ペイント用レイヤー"></canvas></div></section><div id="panelDivider" class="panel-divider" role="separator" aria-label="画像表示と操作パネルの幅を変更" aria-orientation="vertical" tabindex="0" title="左右にドラッグして幅を変更（ダブルクリックで初期値に戻す）"></div><aside class="sidebar"><div class="quick-actions"><button class="aim-top-button" data-mode="aim" id="aim">角度をドラッグ</button><button id="paste">クリップボード</button></div><div class="group compact-control-row"><div class="angle-compact"><div class="angle-readouts" aria-label="現在の角度とX軸・Y軸反転した角度"><span class="value" id="angleLabel">45.00°</span><span class="axis-angle">X軸 <b id="angleMirrorX">315.00°</b></span><span class="axis-angle">Y軸 <b id="angleMirrorY">135.00°</b></span><span class="vector-ratio" id="angleVectorRatio" aria-label="進行方向の横対縦の比">横:縦 1.000:1.000</span></div><div class="compact-buttons"><button data-step="-0.05">−0.05°</button><button data-step="0.05">＋0.05°</button></div></div><div class="distance-compact"><div class="compact-bounce-label">移動距離 <input aria-label="本体の移動距離（縦壁何本分）" id="mainDistance" min="0.1" max="20" step="0.1" type="number" value="5.0"><span class="unit">本</span></div><input id="mainDistanceRange" type="range" min="0.1" max="20" step="0.1" value="5" aria-label="本体の移動距離をスライダーで設定"><div class="compact-buttons"><button id="mainDistanceMinus" aria-label="移動距離を0.1減らす">−0.1</button><button id="mainDistancePlus" aria-label="移動距離を0.1増やす">＋0.1</button></div></div></div><input accept="image/*" id="file" type="file" hidden/><div class="group" id="shapeGroup">
+</style><style>.bulk-preset-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.bulk-preset-buttons button{min-width:0;font-size:11px;padding:5px 3px;white-space:normal}</style><style>
+/* 操作パネルを下へスクロールしても、発射操作と角度・比率だけ上部に常時表示する */
+.sidebar>.sticky-aim-header{
+ position:sticky;top:0;z-index:80;grid-column:1/-1;
+ display:flex;flex-direction:column;gap:5px;
+ align-self:start;min-width:0;
+ padding:5px 5px 8px;margin:-5px -5px 4px;
+ background:#1d2a3e;border-bottom:1px solid #51627c;
+ box-shadow:0 5px 10px rgba(8,14,24,.28);
+}
+.sidebar .sticky-aim-header .quick-actions{margin:0;gap:5px}
+.sidebar .sticky-aim-header .quick-actions button{min-height:30px;padding:5px 3px}
+.sidebar .sticky-angle-summary{
+ display:flex;align-items:center;justify-content:flex-start;
+ column-gap:13px;row-gap:3px;flex-wrap:wrap;min-width:0;
+}
+.sidebar .sticky-angle-summary .value{font-size:19px;line-height:24px;font-weight:750;white-space:nowrap}
+.sidebar .sticky-angle-summary .vector-ratio{font-size:12px;line-height:19px;white-space:nowrap;min-width:0}
+.sidebar .compact-control-row .angle-readouts{display:flex;gap:8px;flex-wrap:wrap}
+.sidebar .compact-control-row .angle-readouts .axis-angle{font-size:10px}
+@media(min-width:1200px) and (pointer:fine){
+ .sidebar>.sticky-aim-header{grid-column:1/-1;margin:-3px -3px 1px;padding:4px 6px 7px}
+}
+</style></head><body><main class="layout"><section class="viewer" id="viewer"><div id="imageCanvasStack"><canvas height="700" id="canvas" width="500"></canvas><canvas height="700" id="paintCanvas" width="500" aria-label="ペイント用レイヤー"></canvas></div></section><div id="panelDivider" class="panel-divider" role="separator" aria-label="画像表示と操作パネルの幅を変更" aria-orientation="vertical" tabindex="0" title="左右にドラッグして幅を変更（ダブルクリックで初期値に戻す）"></div><aside class="sidebar"><div class="sticky-aim-header"><div class="quick-actions"><button class="aim-top-button" data-mode="aim" id="aim">角度をドラッグ</button><button id="paste">クリップボード</button></div><div class="sticky-angle-summary" aria-label="現在の角度と横対縦の比率"><span class="value" id="angleLabel">45.00°</span><span class="vector-ratio" id="angleVectorRatio" aria-label="進行方向の横対縦の比">横:縦 1.000:1.000</span></div></div><div class="group compact-control-row"><div class="angle-compact"><div class="angle-readouts" aria-label="X軸・Y軸反転した角度"><span class="axis-angle">X軸 <b id="angleMirrorX">315.00°</b></span><span class="axis-angle">Y軸 <b id="angleMirrorY">135.00°</b></span></div><div class="compact-buttons"><button data-step="-0.05">−0.05°</button><button data-step="0.05">＋0.05°</button></div></div><div class="distance-compact"><div class="compact-bounce-label">移動距離 <input aria-label="本体の移動距離（縦壁何本分）" id="mainDistance" min="0.1" max="20" step="0.1" type="number" value="5.0"><span class="unit">本</span></div><input id="mainDistanceRange" type="range" min="0.1" max="20" step="0.1" value="5" aria-label="本体の移動距離をスライダーで設定"><div class="compact-buttons"><button id="mainDistanceMinus" aria-label="移動距離を0.1減らす">−0.1</button><button id="mainDistancePlus" aria-label="移動距離を0.1増やす">＋0.1</button></div></div></div><input accept="image/*" id="file" type="file" hidden/><div class="group" id="shapeGroup">
 <label>障害物（円・長方形・ブロック）</label>
 <div class="shape-controls">
 <button type="button" data-mode="shape-select" id="shapeSelect">選択・移動</button>
