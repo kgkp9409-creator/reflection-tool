@@ -413,6 +413,23 @@ button, input[type="button"], input[type="submit"], select {
 #paintGroup .paint-layer-row .paint-layer-eye[aria-pressed="false"]{opacity:.5}
 #paintGroup .paint-layer-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
 #paintGroup .paint-layer-actions button{min-width:0;width:100%;min-height:28px;padding:4px 2px;font-size:10px}
+</style><style>
+/* iOS Safari: 実物の file input をタップさせる (display:none + .click() を廃止) */
+#shapeGroup .json-file-pick{
+ position:relative;display:flex;align-items:center;justify-content:center;
+ min-width:0;min-height:30px;padding:5px 4px;
+ background:#23344c;color:#f6faff;border:1px solid #607892;
+ border-radius:5px;font-size:11px;line-height:1.2;
+ text-align:center;overflow:hidden;cursor:pointer;
+}
+#shapeGroup .json-file-pick:focus-within{outline:2px solid #66b6ff;outline-offset:1px}
+#shapeGroup .json-file-pick input[type=file]{
+ position:absolute;inset:0;width:100%;height:100%;opacity:0;
+ cursor:pointer;font-size:80px;z-index:2;
+}
+#shapeGroup .json-file-pick span{pointer-events:none}
+#shapeGroup #jsonImportFeedback{font-size:11px;line-height:1.4;min-height:0;overflow-wrap:anywhere}
+#shapeGroup #jsonImportFeedback:empty{display:none}
 </style></head><body><main class="layout"><section class="viewer" id="viewer"><div id="imageCanvasStack"><canvas height="700" id="canvas" width="500"></canvas><canvas height="700" id="paintCanvas" width="500" aria-label="ペイント用レイヤー"></canvas></div></section><div id="panelDivider" class="panel-divider" role="separator" aria-label="画像表示と操作パネルの幅を変更" aria-orientation="vertical" tabindex="0" title="左右にドラッグして幅を変更（ダブルクリックで初期値に戻す）"></div><aside class="sidebar"><div class="sticky-aim-header"><div class="quick-actions"><button class="aim-top-button" data-mode="aim" id="aim">角度をドラッグ</button><button id="paste">クリップボード</button></div><div class="sticky-angle-summary" aria-label="現在の角度と横対縦の比率"><span class="value" id="angleLabel">45.00°</span><span class="vector-ratio" id="angleVectorRatio" aria-label="進行方向の横対縦の比">横:縦 1.000:1.000</span></div><div class="sticky-angle-steps"><div class="compact-buttons"><button data-step="-0.05">−0.05°</button><button data-step="0.05">＋0.05°</button></div></div></div><div class="group compact-control-row"><div class="angle-compact"><div class="angle-readouts" aria-label="X軸・Y軸反転した角度"><span class="axis-angle">X軸 <b id="angleMirrorX">315.00°</b></span><span class="axis-angle">Y軸 <b id="angleMirrorY">135.00°</b></span></div></div><div class="distance-compact"><div class="compact-bounce-label">移動距離 <input aria-label="本体の移動距離（縦壁何本分）" id="mainDistance" min="0.1" max="20" step="0.1" type="number" value="5.0"><span class="unit">本</span></div><input id="mainDistanceRange" type="range" min="0.1" max="20" step="0.1" value="5" aria-label="本体の移動距離をスライダーで設定"><div class="compact-buttons"><button id="mainDistanceMinus" aria-label="移動距離を0.1減らす">−0.1</button><button id="mainDistancePlus" aria-label="移動距離を0.1増やす">＋0.1</button></div></div></div><input accept="image/*" id="file" type="file" hidden/><div class="group" id="shapeGroup">
 <label>障害物（円・長方形・ブロック）</label>
 <div class="shape-controls">
@@ -460,14 +477,13 @@ button, input[type="button"], input[type="submit"], select {
   <button id="layoutShareUrl" type="button">共有URLをコピー</button>
  </div>
  <div class="layout-presets">
-  <button id="layoutPresetImport" type="button">JSONを読み込む</button>
-  <input id="layoutPresetImportFile" type="file" accept=".json,application/json" style="display:none">
+  <label class="json-file-pick" id="layoutPresetImport" role="button" aria-label="JSONを読み込む"><span>JSONを読み込む</span><input id="layoutPresetImportFile" type="file" aria-label="JSONファイルを選択"></label>
  </div>
  <div class="layout-presets bulk-preset-buttons">
   <button id="layoutPresetsExportAll" type="button">全プリセット一括保存</button>
-  <button id="layoutPresetsImportAll" type="button">全プリセット一括読込</button>
-  <input id="layoutPresetsImportAllFile" type="file" accept=".json,application/json" style="display:none">
+  <label class="json-file-pick" id="layoutPresetsImportAll" role="button" aria-label="全プリセット一括読込"><span>全プリセット一括読込</span><input id="layoutPresetsImportAllFile" type="file" aria-label="全プリセットJSONファイルを選択"></label>
  </div>
+ <div class="json-import-feedback" id="jsonImportFeedback" role="status" aria-live="polite"></div>
  
 </div>
 <div class="group"><div class="row obstacle-mode-row"><button data-mode="obstacle-horizontal" id="obstacleHorizontal">水平線を追加</button><button data-mode="obstacle-vertical" id="obstacleVertical">垂直線を追加</button></div><div class="inline-label"><label for="obstacleLength">線の長さ</label><strong id="obstacleLengthLabel">20%</strong></div><input id="obstacleLength" max="100" min="1" step="1" type="range" value="20"/><div class="row"><button id="obstacleLengthMinus">−1%</button><input id="obstacleLengthInput" max="100" min="1" step="1" type="number" value="20"/><span>%</span><button id="obstacleLengthPlus">+1%</button></div><div class="row obstacle-delete-row"><button id="undoObstacle">最後の線を削除</button><button id="clearObstacles">内部反射線を全削除</button></div><div class="hint" id="obstacleCount">内部反射線：0本</div></div><div class="group" id="triggerGroup">
@@ -2055,6 +2071,24 @@ $('layoutPresetExport').onclick=()=>{
 };
 // クエスト／ステージ／フェーズを横断して全プリセットを一括共有する。
 const BULK_LAYOUT_FORMAT='reflection-layout-presets-collection',BULK_LAYOUT_VERSION=1;
+function jsonImportNotice(message){$('jsonImportFeedback').textContent=message;status(message)}
+function readJsonFileOnIOS(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>{
+   try{
+    const text=String(reader.result||'').replace(/^\uFEFF/,'').trim();
+    if(!text)throw Error('ファイルの中身が空です。iCloudからダウンロード済みか確認してください。');
+    resolve(JSON.parse(text));
+   }catch(err){reject(Error('JSONの形式が正しくありません：'+err.message))}
+  };
+  reader.onerror=()=>reject(Error('ファイルを読み込めません。iCloud Driveのファイルをダウンロードして再試行してください。'));
+  reader.onabort=()=>reject(Error('ファイルの読み込みが中止されました。'));
+  try{reader.readAsText(file,'utf-8')}
+  catch(err){reject(Error('ファイルを開けません：'+err.message))}
+ });
+}
+
 function downloadLayoutsJson(data,fileName){
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
@@ -2073,12 +2107,12 @@ $('layoutPresetsExportAll').onclick=()=>{
   status(entries.length+'件のプリセットを一括書き出ししました。');
  }catch(err){status('一括書き出しエラー：'+err.message)}
 };
-$('layoutPresetsImportAll').onclick=()=>$('layoutPresetsImportAllFile').click();
 $('layoutPresetsImportAllFile').addEventListener('change',async e=>{
  const file=e.target.files?.[0];if(!file)return;
+ jsonImportNotice('iCloudのJSONを読み込み中：'+file.name);
  try{
   if(file.size>15*1024*1024)throw Error('ファイルが大きすぎます（最大15MB）。');
-  const raw=JSON.parse(await file.text());
+  const raw=await readJsonFileOnIOS(file);
   if(!raw||raw.format!==BULK_LAYOUT_FORMAT||raw.version!==BULK_LAYOUT_VERSION||
      !Array.isArray(raw.presets)||raw.presets.length>2000)
    throw Error('一括保存用のJSONではありません。');
@@ -2112,17 +2146,17 @@ $('layoutPresetsImportAllFile').addEventListener('change',async e=>{
   catch(err){throw Error('保存容量が不足しています。元のプリセットは変更していません。')}
   layoutPresets=merged;
   refreshLayoutPresetList('');
-  status('一括読込完了：新規'+added+'件・上書き'+replaced+'件・スキップ'+skipped+'件。');
- }catch(err){status('一括読込エラー：'+err.message)}
+  jsonImportNotice('一括読込完了：新規'+added+'件・上書き'+replaced+'件・スキップ'+skipped+'件。');
+ }catch(err){jsonImportNotice('一括読込エラー：'+err.message)}
  finally{e.target.value=''}
 });
 
-$('layoutPresetImport').onclick=()=>$('layoutPresetImportFile').click();
 $('layoutPresetImportFile').addEventListener('change',async e=>{
  const file=e.target.files?.[0];if(!file)return;
+ jsonImportNotice('iCloudのJSONを読み込み中：'+file.name);
  try{
   if(file.size>1024*1024)throw Error('ファイルが大きすぎます（最大1MB）。');
-  const raw=JSON.parse(await file.text());
+  const raw=await readJsonFileOnIOS(file);
   const v=validatedLayout(standardizedPreset(raw));
   let name=v.name;
   let key=presetStorageKey(name,v.stage,v.phase);
@@ -2138,8 +2172,8 @@ $('layoutPresetImportFile').addEventListener('change',async e=>{
   if(!storeLayouts())return;
   applyLayout(imported);
   $('layoutPresetName').value=name;selectPresetStagePhase(v.stage,v.phase);refreshLayoutPresetList(key);
-  status('JSONから「'+name+'」を読み込みました。壁座標はこの端末のままです。');
- }catch(err){status('JSON読込エラー：'+err.message)}
+  jsonImportNotice('JSONから「'+name+'」を読み込みました。壁座標はこの端末のままです。');
+ }catch(err){jsonImportNotice('JSON読込エラー：'+err.message)}
  finally{e.target.value=''}
 });
 refreshLayoutPresetList();
