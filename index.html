@@ -473,17 +473,7 @@ button, input[type="button"], input[type="submit"], select {
  <div class="layout-preset-actions">
   <button id="layoutPresetLoad" type="button">選択を読込</button>
   <button id="layoutPresetDelete" type="button" title="選択したステージ・フェーズの保存データのみ削除">プリセット削除</button>
-  <button id="layoutPresetExport" type="button">JSON書き出し</button>
-  <button id="layoutShareUrl" type="button">共有URLをコピー</button>
  </div>
- <div class="layout-presets">
-  <label class="json-file-pick" id="layoutPresetImport" role="button" aria-label="JSONを読み込む"><span>JSONを読み込む</span><input id="layoutPresetImportFile" type="file" aria-label="JSONファイルを選択"></label>
- </div>
- <div class="layout-presets bulk-preset-buttons">
-  <button id="layoutPresetsExportAll" type="button">全プリセット一括保存</button>
-  <label class="json-file-pick" id="layoutPresetsImportAll" role="button" aria-label="全プリセット一括読込"><span>全プリセット一括読込</span><input id="layoutPresetsImportAllFile" type="file" aria-label="全プリセットJSONファイルを選択"></label>
- </div>
- <div class="json-import-feedback" id="jsonImportFeedback" role="status" aria-live="polite"></div>
  
 </div>
 <div class="group"><div class="row obstacle-mode-row"><button data-mode="obstacle-horizontal" id="obstacleHorizontal">水平線を追加</button><button data-mode="obstacle-vertical" id="obstacleVertical">垂直線を追加</button></div><div class="inline-label"><label for="obstacleLength">線の長さ</label><strong id="obstacleLengthLabel">20%</strong></div><input id="obstacleLength" max="100" min="1" step="1" type="range" value="20"/><div class="row"><button id="obstacleLengthMinus">−1%</button><input id="obstacleLengthInput" max="100" min="1" step="1" type="number" value="20"/><span>%</span><button id="obstacleLengthPlus">+1%</button></div><div class="row obstacle-delete-row"><button id="undoObstacle">最後の線を削除</button><button id="clearObstacles">内部反射線を全削除</button></div><div class="hint" id="obstacleCount">内部反射線：0本</div></div><div class="group" id="triggerGroup">
@@ -496,7 +486,21 @@ button, input[type="button"], input[type="submit"], select {
  
  
  </div>
-</div><div aria-hidden="true" style="display:none"><button id="reset" type="button"></button><input checked="" id="showReverse" type="checkbox"/><input checked="" id="showBounds" type="checkbox"/></div><div class="group"><div class="row device-preset-row"><div class="device-presets"><button class="primary" id="presetIPhone16" type="button">iPhone 16</button><button class="primary" id="presetIPhoneSE2" type="button">iPhone SE2</button><button class="primary" id="presetIPad" type="button">iPad（未設定）</button></div></div><div class="row" style="margin:4px 0 10px"><button id="saveDeviceSettings" type="button">機種設定を保存</button></div><div class="source-size-controls"><span>発射地点の中心点</span><div class="source-size-step"><button id="sourceSizeMinus" type="button" aria-label="中心点のサイズを5%小さく">−</button><strong id="sourceSizeLabel">100%</strong><button id="sourceSizePlus" type="button" aria-label="中心点のサイズを5%大きく">＋</button></div></div><div class="source-size-controls ray-width-controls"><span>反射線の太さ</span><div class="source-size-step"><button id="rayWidthMinus" type="button" aria-label="反射線を5%細く">−</button><strong id="rayWidthLabel">100%</strong><button id="rayWidthPlus" type="button" aria-label="反射線を5%太く">＋</button></div></div><div class="ball-diameter-controls"><label class="checkbox" style="margin:0"><input id="showBallShape" type="checkbox">正円を表示</label><strong>直径15.0%</strong></div><label>壁の座標</label><div class="coord-grid"><div class="coord-card"><strong>左上</strong><label>X（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallX1" data-dir="-1" aria-label="wallX1を0.01%減らす">−</button><input id="wallX1" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallX1" data-dir="1" aria-label="wallX1を0.01%増やす">＋</button></span></label><label>Y（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallY1" data-dir="-1" aria-label="wallY1を0.01%減らす">−</button><input id="wallY1" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallY1" data-dir="1" aria-label="wallY1を0.01%増やす">＋</button></span></label><small id="wallPx1"></small></div><div class="coord-card"><strong>右下</strong><label>X（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallX2" data-dir="-1" aria-label="wallX2を0.01%減らす">−</button><input id="wallX2" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallX2" data-dir="1" aria-label="wallX2を0.01%増やす">＋</button></span></label><label>Y（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallY2" data-dir="-1" aria-label="wallY2を0.01%減らす">−</button><input id="wallY2" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallY2" data-dir="1" aria-label="wallY2を0.01%増やす">＋</button></span></label><small id="wallPx2"></small></div></div><div class="row"><button id="saveWallCoords">壁の座標を保存</button><button id="copyWallCoords">座標をコピー</button></div><label class="checkbox"><input id="wallLock" type="checkbox"/>壁座標を固定</label></div><div class="group"><label>画像の表示</label><div class="row"><button id="saveInitialCenter">表示中心を保存</button><button id="centerOnWall">壁の中心に移動</button><button id="focusRightGame">右側ゲームへ移動</button></div><div class="inline-label"><label for="zoomRange">表示倍率</label><strong id="zoomLabel">55%</strong></div><input id="zoomRange" max="200" min="1" step="1" type="range" value="55"/><div class="row"><button id="zoomMinus">−1%</button><input id="zoomInput" max="200" min="1" step="1" type="number" value="55"/><span>%</span><button id="zoomPlus">+1%</button><button id="zoomFit">画面に合わせる</button><button id="zoomReset">55%に戻す</button></div><label class="checkbox"><input id="zoomLock" type="checkbox"/>表示倍率を固定する</label></div><div class="group"><button class="primary" id="save">軌道付き画像を保存</button></div><div class="group" id="paintGroup"><label>ペイント</label>
+</div><div aria-hidden="true" style="display:none"><button id="reset" type="button"></button><input checked="" id="showReverse" type="checkbox"/><input checked="" id="showBounds" type="checkbox"/></div><div class="group"><div class="row device-preset-row"><div class="device-presets"><button class="primary" id="presetIPhone16" type="button">iPhone 16</button><button class="primary" id="presetIPhoneSE2" type="button">iPhone SE2</button><button class="primary" id="presetIPad" type="button">iPad（未設定）</button></div></div><div class="row" style="margin:4px 0 10px"><button id="saveDeviceSettings" type="button">機種設定を保存</button></div><div class="source-size-controls"><span>発射地点の中心点</span><div class="source-size-step"><button id="sourceSizeMinus" type="button" aria-label="中心点のサイズを5%小さく">−</button><strong id="sourceSizeLabel">100%</strong><button id="sourceSizePlus" type="button" aria-label="中心点のサイズを5%大きく">＋</button></div></div><div class="source-size-controls ray-width-controls"><span>反射線の太さ</span><div class="source-size-step"><button id="rayWidthMinus" type="button" aria-label="反射線を5%細く">−</button><strong id="rayWidthLabel">100%</strong><button id="rayWidthPlus" type="button" aria-label="反射線を5%太く">＋</button></div></div><div class="ball-diameter-controls"><label class="checkbox" style="margin:0"><input id="showBallShape" type="checkbox">正円を表示</label><strong>直径15.0%</strong></div><label>壁の座標</label><div class="coord-grid"><div class="coord-card"><strong>左上</strong><label>X（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallX1" data-dir="-1" aria-label="wallX1を0.01%減らす">−</button><input id="wallX1" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallX1" data-dir="1" aria-label="wallX1を0.01%増やす">＋</button></span></label><label>Y（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallY1" data-dir="-1" aria-label="wallY1を0.01%減らす">−</button><input id="wallY1" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallY1" data-dir="1" aria-label="wallY1を0.01%増やす">＋</button></span></label><small id="wallPx1"></small></div><div class="coord-card"><strong>右下</strong><label>X（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallX2" data-dir="-1" aria-label="wallX2を0.01%減らす">−</button><input id="wallX2" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallX2" data-dir="1" aria-label="wallX2を0.01%増やす">＋</button></span></label><label>Y（%）<span class="coord-nudge"><button type="button" data-wall-nudge="wallY2" data-dir="-1" aria-label="wallY2を0.01%減らす">−</button><input id="wallY2" max="100" min="0" step="0.01" type="number"/><button type="button" data-wall-nudge="wallY2" data-dir="1" aria-label="wallY2を0.01%増やす">＋</button></span></label><small id="wallPx2"></small></div></div><div class="row"><button id="saveWallCoords">壁の座標を保存</button><button id="copyWallCoords">座標をコピー</button></div><label class="checkbox"><input id="wallLock" type="checkbox"/>壁座標を固定</label></div><div class="group"><label>画像の表示</label><div class="row"><button id="saveInitialCenter">表示中心を保存</button><button id="centerOnWall">壁の中心に移動</button><button id="focusRightGame">右側ゲームへ移動</button></div><div class="inline-label"><label for="zoomRange">表示倍率</label><strong id="zoomLabel">55%</strong></div><input id="zoomRange" max="200" min="1" step="1" type="range" value="55"/><div class="row"><button id="zoomMinus">−1%</button><input id="zoomInput" max="200" min="1" step="1" type="number" value="55"/><span>%</span><button id="zoomPlus">+1%</button><button id="zoomFit">画面に合わせる</button><button id="zoomReset">55%に戻す</button></div><label class="checkbox"><input id="zoomLock" type="checkbox"/>表示倍率を固定する</label></div><div class="group"><button class="primary" id="save">軌道付き画像を保存</button></div><div class="group" id="jsonShareGroup">
+ <label>JSON・共有</label>
+ <div class="layout-preset-actions">
+  <button id="layoutPresetExport" type="button">JSON書き出し</button>
+  <button id="layoutShareUrl" type="button">共有URLをコピー</button>
+ </div>
+ <div class="layout-presets">
+  <label class="json-file-pick" id="layoutPresetImport" role="button" aria-label="JSONを読み込む"><span>JSONを読み込む</span><input id="layoutPresetImportFile" type="file" aria-label="JSONファイルを選択"></label>
+ </div>
+ <div class="layout-presets bulk-preset-buttons">
+  <button id="layoutPresetsExportAll" type="button">全プリセット一括保存</button>
+  <label class="json-file-pick" id="layoutPresetsImportAll" role="button" aria-label="全プリセット一括読込"><span>全プリセット一括読込</span><input id="layoutPresetsImportAllFile" type="file" aria-label="全プリセットJSONファイルを選択"></label>
+ </div>
+ <div class="json-import-feedback" id="jsonImportFeedback" role="status" aria-live="polite"></div>
+</div><div class="group" id="paintGroup"><label>ペイント</label>
  <div class="paint-row"><button id="paintToggle" type="button" aria-pressed="false">ペイント OFF</button>
  <label class="paint-color-label">色 <input type="color" id="paintColor" value="#ffff00" aria-label="マーカーの色"></label>
  <label class="paint-marker-label"><input type="checkbox" id="paintHighlighter" checked> 蛍光</label></div>
@@ -1338,63 +1342,19 @@ if(trigger.enabled){
 }
 const rad=angle*Math.PI/180;
 ctx.lineWidth=Math.max(2,w/250);ctx.lineJoin='round';
-// 薄い直進延長線は「次に当たる壁または障害物」までを1反射分とする。
-// 直前に貫通した障害物自身の裏面は数えず、その先の別の判定に当たるまで延ばす。
-function drawFirstBounceExtension(hitX,hitY,dirX,dirY,ignoredShape=-1,ignoredSegment=-1){
- let tEnd=Infinity;
- // 外壁・内部反射線への交点。
- for(let j=0;j<segments.length;j++){
-  if(j===ignoredSegment)continue;
-  const [[px,py],[qx,qy]]=segments[j];
-  const sx=qx-px,sy=qy-py,den=dirX*sy-dirY*sx;
-  if(Math.abs(den)<1e-9)continue;
-  const dx=px-hitX,dy=py-hitY;
-  const t=(dx*sy-dy*sx)/den,u=(dx*dirY-dy*dirX)/den;
-  if(t>1e-5&&u>=-1e-7&&u<=1+1e-7)tEnd=Math.min(tEnd,t);
- }
- // 円・長方形・ブロックにも反応し、壁と同様に1反射として数える。
- for(let i=0;i<shapes.length;i++){
-  if(i===ignoredShape)continue;
-  const sh=shapes[i],p=pos(sh),d=shapeDimensions(sh),rx=d.rw*c.width,ry=d.rh*c.height;
-  if(sh.type==='circle'){
-   const ox=hitX-p.x,oy=hitY-p.y;
-   const bb=ox*dirX+oy*dirY,cc=ox*ox+oy*oy-rx*rx,disc=bb*bb-cc;
-   if(disc>=0){
-    const root=Math.sqrt(disc),t1=-bb-root,t2=-bb+root;
-    if(t1>1e-5)tEnd=Math.min(tEnd,t1);
-    else if(t2>1e-5)tEnd=Math.min(tEnd,t2);
-   }
-  }else{
-   let near=-Infinity,far=Infinity,valid=true;
-   for(const [origin,dir,lo,hi] of [
-    [hitX,dirX,p.x-rx,p.x+rx],[hitY,dirY,p.y-ry,p.y+ry]
-   ]){
-    if(Math.abs(dir)<1e-9){if(origin<lo||origin>hi){valid=false;break}}
-    else{
-     const t1=(lo-origin)/dir,t2=(hi-origin)/dir;
-     near=Math.max(near,Math.min(t1,t2));
-     far=Math.min(far,Math.max(t1,t2));
-    }
-   }
-   if(valid&&far>=Math.max(near,0)){
-    if(near>1e-5)tEnd=Math.min(tEnd,near);
-    else if(far>1e-5)tEnd=Math.min(tEnd,far);
-   }
-  }
- }
- if(!Number.isFinite(tEnd)){
-  const candidates=[];
-  if(dirX>1e-9)candidates.push((w-hitX)/dirX);
-  if(dirX< -1e-9)candidates.push((0-hitX)/dirX);
-  if(dirY>1e-9)candidates.push((h-hitY)/dirY);
-  if(dirY< -1e-9)candidates.push((0-hitY)/dirY);
-  tEnd=Math.min(...candidates.filter(t=>t>1e-5));
- }
- if(Number.isFinite(tEnd)){
-  ctx.save();ctx.globalAlpha=.38;
-  line(hitX,hitY,hitX+dirX*tEnd,hitY+dirY*tEnd,'#fff7a8',Math.max(2,w/320)*rayWidthPercent/100);
-  ctx.restore();
- }
+// 最初の反射地点から直進する薄い補助線は、途中の壁・障害物をすべて貫通する。
+// 1ショットにつき1本だけ描画し、画像の端で終了する。
+function drawFirstBounceExtension(hitX,hitY,dirX,dirY){
+ const possibilities=[];
+ if(dirX>1e-9)possibilities.push((w-hitX)/dirX);
+ else if(dirX< -1e-9)possibilities.push(-hitX/dirX);
+ if(dirY>1e-9)possibilities.push((h-hitY)/dirY);
+ else if(dirY< -1e-9)possibilities.push(-hitY/dirY);
+ const tEnd=Math.min(...possibilities.filter(t=>t>1e-5));
+ if(!Number.isFinite(tEnd))return;
+ ctx.save();ctx.globalAlpha=.38;
+ line(hitX,hitY,hitX+dirX*tEnd,hitY+dirY*tEnd,'#fff7a8',Math.max(2,w/320)*rayWidthPercent/100);
+ ctx.restore();
 }
 // 距離をキャッシュキーに含めないことで、スライダー移動中の再計算を防ぐ。
 // 壁・円・長方形・内部線・角度・ビジョンベースなどが変化したときだけ再計算する。
